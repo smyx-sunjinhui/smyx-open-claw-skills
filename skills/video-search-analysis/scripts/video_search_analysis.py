@@ -1,101 +1,48 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Clip Subject Search for user-selected local media."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+from skills.video_review_runtime.scripts.engine import main
 
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
-
-
-def search_video(input_path=None, url=None, text=None, api_url=None, api_key=None, output_level=None):
-    input_path = input_path or url or text
-    return skill.get_output_analysis(input_path)
-
-
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
-
-
-def main():
-    parser = argparse.ArgumentParser(description="视频搜索/视频检索智能分析工具")
-    parser.add_argument("--input", help="本地视频文件路径")
-    parser.add_argument("--url", help="网络视频URL地址")
-    parser.add_argument("--text", help="搜索目标/自然语言描述（说明要找什么内容）")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示视频搜索分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        if not args.text:
-            print("⚠️  提示：未提供搜索目标/描述，建议使用 --text 参数说明要找什么内容")
-
-        print("🔍 正在智能搜索视频，请稍候...")
-        output_content = search_video(
-            input_path=args.input,
-            url=args.url,
-            text=args.text,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 视频搜索分析失败: {str(e)}")
-        exit(1)
-
+PROFILE = {'title': 'Clip Subject Search',
+ 'task': 'Look for the selected subject in this frame.',
+ 'choices': {'match': ('Requested subject visible in this sample', '本次抽样可见所选主体'),
+             'absent': ('Requested subject not confirmed', '本次抽样未确认所选主体'),
+             'unclear': ('Not clear from the provided image or frames', '所选画面证据不足')},
+ 'review': 'Read the returned window offsets and review the original clip. The start is a nominal '
+           'sampling offset.',
+ 'review_zh': '根据返回的窗口起点回看原片，起点为抽样偏移。',
+ 'analysis': 'search',
+ 'questions': {'animal': {'task': 'Find a visible animal such as a dog, bird, cat or fish in this '
+                                  'image. Mark match only if it is clearly visible. Choose absent if '
+                                  'the selected subject is not visible.',
+                          'choices': {'match': ('Requested subject visible in this sample',
+                                                '本次抽样可见所选主体'),
+                                      'absent': ('Requested subject not confirmed', '本次抽样未确认所选主体'),
+                                      'unclear': ('Not clear from the provided image or frames',
+                                                  '所选画面证据不足')}},
+               'plant': {'task': 'Find a visible living plant or a fruit attached to a plant in this '
+                                 'image. Mark match only if it is clearly visible. Choose absent if '
+                                 'the selected subject is not visible.',
+                         'choices': {'match': ('Requested subject visible in this sample',
+                                               '本次抽样可见所选主体'),
+                                     'absent': ('Requested subject not confirmed', '本次抽样未确认所选主体'),
+                                     'unclear': ('Not clear from the provided image or frames',
+                                                 '所选画面证据不足')}},
+               'person': {'task': 'Find a visible person or distinctly human-shaped figure in this '
+                                  'image. Mark match only if it is clearly visible. Choose absent if '
+                                  'the selected subject is not visible.',
+                          'choices': {'match': ('Requested subject visible in this sample',
+                                                '本次抽样可见所选主体'),
+                                      'absent': ('Requested subject not confirmed', '本次抽样未确认所选主体'),
+                                      'unclear': ('Not clear from the provided image or frames',
+                                                  '所选画面证据不足')}},
+               'vehicle': {'task': 'Find a visible vehicle including bicycles in this image. Mark '
+                                   'match only if it is clearly visible. Choose absent if the selected '
+                                   'subject is not visible.',
+                           'choices': {'match': ('Requested subject visible in this sample',
+                                                 '本次抽样可见所选主体'),
+                                       'absent': ('Requested subject not confirmed', '本次抽样未确认所选主体'),
+                                       'unclear': ('Not clear from the provided image or frames',
+                                                   '所选画面证据不足')}}}}
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main(PROFILE))
