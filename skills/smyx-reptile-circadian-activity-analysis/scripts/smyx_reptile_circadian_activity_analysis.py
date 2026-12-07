@@ -1,100 +1,47 @@
-#!/usr/bin/env python3
-import sys
-import os
-
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+"""Compare local scene changes in labeled light-cycle clips."""
 
 import argparse
 import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
+import subprocess
 import sys
-import os
+from pathlib import Path
 
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.phone_vision_runtime.scripts.runner import ReviewError
+from skills.video_review_runtime.scripts.engine import review_timeline, sample_video
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
-
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
-
-
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def changes(clip, region):
+    timeline = review_timeline(sample_video(clip, region=region))["timeline"]
+    pairwise = [window["change_from_previous"] for window in timeline[1:]]
+    if not pairwise:
+        raise ReviewError("Choose clips long enough for at least two samples four seconds apart.")
+    return {"windows": timeline, "mean_frame_difference": round(sum(pairwise) / len(pairwise), 4)}
 
 
-def main():
-    parser = argparse.ArgumentParser(description="爬宠活动量昼夜节律分析工具")
-    parser.add_argument("--input",
-                        help="本地爬宠箱连续24小时视频文件路径（建议≥24h覆盖完整昼夜周期，帧率≥5FPS，分辨率≥720p）")
-    parser.add_argument("--url", help="网络爬宠箱连续24小时视频的URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：爬宠节律场景默认 other")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示爬宠昼夜节律历史记录清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Compare clips labeled lights on and lights off.")
+    parser.add_argument("--lights-on", type=Path, required=True)
+    parser.add_argument("--lights-off", type=Path, required=True)
+    parser.add_argument("--region", type=int, nargs=4, required=True, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"))
+    parser.add_argument("--consent", action="store_true")
+    args = parser.parse_args(argv)
+    if not args.consent:
+        parser.error("Ask for explicit approval to process the two selected clips first.")
+    left, top, right, bottom = args.region
+    if not (0 <= left <= right - 10 <= 90 and 0 <= top <= bottom - 10 <= 90):
+        parser.error("Use ordered region boundaries from 0 to 100, each at least 10 percent apart.")
     try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在分析爬宠箱24小时视频，按小时统计运动量，与物种自然节律对比，识别活动高峰与昼夜颠倒，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 爬宠活动量昼夜节律分析失败: {str(e)}")
-        exit(1)
+        result = {"analysis_status": "reviewed",
+                  "lights_on": changes(args.lights_on, args.region),
+                  "lights_off": changes(args.lights_off, args.region),
+                  "review_zh": "画面变化可来自镜头、照明或占用区域变化。请结合多天固定机位记录复核活动节律。"}
+    except (OSError, ReviewError, subprocess.TimeoutExpired, ImportError) as error:
+        detail = str(error) if isinstance(error, ReviewError) else "Check the local clips and media decoder."
+        print(detail, file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

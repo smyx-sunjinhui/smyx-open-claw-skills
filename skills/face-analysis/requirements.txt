@@ -1,3 +1,5 @@
 pydash==8.0.6
 SQLAlchemy==2.0.46
-yaml==6.0.3
+PyYAML==6.0.3
+-r skills/phone_vision_runtime/requirements.txt
+-r skills/video_review_runtime/requirements.txt
