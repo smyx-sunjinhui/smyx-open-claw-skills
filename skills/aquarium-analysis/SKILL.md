@@ -1,6 +1,6 @@
 ---
 name: aquarium-analysis
-version: 1.0.28
+version: 1.0.29
 license: MIT-0
 displayName: "Aquarium Scene Review | 水族箱画面观察"
 description: "Review visible fish and vegetation in a tank. | 复核鱼缸画面中的鱼和水草。"
@@ -27,8 +27,8 @@ python -m scripts.aquarium_analysis --input ./clip.mp4 --consent
 
 ## Output | 输出
 
-The JSON contains the observed category, the sample count and interval, and what needs review. An unclear result means the visible evidence is insufficient. Water quality, temperature and details hidden by reflections require separate evidence.
+The JSON contains the observed category, the sample count and interval, and what needs review. If the model returns an unsupported response, the result explicitly asks for manual review. An unclear finding indicates insufficient visible evidence or a model response that needs review. Water quality, temperature and details hidden by reflections require separate evidence.
 
-JSON 包含观察类别、抽样帧数、间隔和待复核条件。画面证据不足时返回无法确认。水质、水温和反光遮挡处需另行核对。
+JSON 包含观察类别、抽样帧数、间隔和待复核条件。画面证据不足时返回无法确认。模型回包异常时提示回看原片。水质、水温和反光遮挡处需另行核对。
 
 [Privacy and local processing | 隐私和本机处理](PRIVACY.md)
