@@ -1,96 +1,27 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Pet trigger observation log from reviewed observations."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
-
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.video_review_runtime.scripts.measurements import bounded, main, one_of
+from skills.video_review_runtime.scripts.time_records import ordered_records, ordered_windows
 
 
-def detect_mood(input_path=None, url=None, api_url=None, api_key=None, output_level=None):
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+ENVIRONMENT = ("door", "visitor", "noise")
+OBSERVATIONS = ("vocal_activity", "settled")
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
-
-
-def main():
-    parser = argparse.ArgumentParser(description="宠物安抚触发分析工具")
-    parser.add_argument("--input", help="本地视频文件路径")
-    parser.add_argument("--url", help="网络视频URL地址")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示宠物安抚触发分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在检测宠物情绪，请稍候...")
-        output_content = detect_mood(
-            input_path=args.input,
-            url=args.url,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 宠物安抚触发分析失败: {str(e)}")
-        exit(1)
+def summarize(source):
+    samples = ordered_records(source, {"time_s": bounded(0, 86400), "event": one_of(*ENVIRONMENT, *OBSERVATIONS)})
+    trigger = None
+    matches = []
+    unmatched = 0
+    for second, event in samples:
+        if event in ENVIRONMENT:
+            trigger = (second, event)
+        elif trigger is not None and second - trigger[0] <= 30:
+            matches.append({"event": event, "trigger": trigger[1], "delay_s": round(second - trigger[0], 3)})
+        else:
+            unmatched += 1
+    return {"matches": matches, "unmatched_observations": unmatched}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main("Pet trigger observation log", summarize))
