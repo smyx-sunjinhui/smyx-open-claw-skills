@@ -1,102 +1,33 @@
-# !/usr/bin/env python3
-import sys
-import os
+"""Review the selected local media."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
-
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.video_review_runtime.scripts.engine import main
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
-
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
-
-
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
-
-
-def main():
-    parser = argparse.ArgumentParser(description="畜禽舍环境异常联动工具")
-    parser.add_argument("--input", help="本地畜禽舍图像/视频/传感器数据文件路径")
-    parser.add_argument("--url", help="网络畜禽舍图像/视频/传感器数据URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：cat, dog, other，默认 other")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示畜禽舍环境异常联动历史报告清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在分析畜禽舍环境异常与行为联动，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 畜禽舍环境异常联动分析失败: {str(e)}")
-        exit(1)
+PROFILE = {'title': 'Outdoor Plume View Review',
+ 'task': 'Choose plume only when a localized narrow source and a distinct elongated or '
+         'fan-shaped band extending away from it are both visible. Uniform marine cloud '
+         'cells, isolated clouds, foliage, ground objects, timestamps and light spots are '
+         'not plumes. If a plume-like band has no distinguishable localized source, choose '
+         'unclear. If nothing plume-like is visible, choose absent.',
+ 'choices': {'plume': ('A localized plume-like shape is visible', '可见从局部向外延伸的羽流状区域'),
+             'absent': ('No distinct plume confirmed', '未确认羽流形态'),
+             'unclear': ('The selected view is inconclusive', '所选画面证据不足')},
+ 'review': 'Use independent location, time, and environmental observations to establish the '
+           'material or source.',
+ 'review_zh': '羽流材质与来源需结合地点、时间和其他现场观测。',
+ 'region': False,
+ 'allow_photo': True,
+ 'single_frame': True,
+ 'photo_edge': 640,
+ 'video_edge': 512,
+ 'precheck': {'task': 'Decide whether this is a remote aerial photograph or satellite '
+                      'imagery of a wide landscape, ocean or weather systems. A close-up of '
+                      'plants, fruit, leaves or a garden object is out_of_scope. Choose '
+                      'usable only for a clearly wide overhead environmental view.',
+              'choices': {'usable': ('The required view is present', '具备可用视图'),
+                          'out_of_scope': ('The required view is not present', '缺少航空或卫星视角'),
+                          'unclear': ('Image evidence is unclear', '画面证据不足')}}}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main(PROFILE))
