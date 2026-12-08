@@ -1,10 +1,4 @@
 {
   "slug": "smyx-pet-eating-speed-slow-feed-analysis",
-  "version": "1.0.0",
-  "dependencies": {
-    "skills": [
-      "smyx-common",
-      "risk-analysis"
-    ]
-  }
+  "version": "1.1.0"
 }
