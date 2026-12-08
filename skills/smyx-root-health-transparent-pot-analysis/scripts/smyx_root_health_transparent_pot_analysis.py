@@ -1,102 +1,57 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Review the selected local media."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
-
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.video_review_runtime.scripts.engine import SAMPLE_SECONDS, main
+from skills.video_review_runtime.scripts.measure import decoded_rgb
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
+PROFILE = {'title': 'Root Visibility Through Container',
+ 'task': 'Find thin, pale root strands below the stem base only. A dark clump of soil held '
+         'in a palm with no distinct exposed pale filaments means blocked. Green stems, '
+         'petioles and isolated grains of soil never count as root strands. Select roots for '
+         'distinct light-colored branching filaments against water, air, or soil.',
+ 'choices': {'roots': ('Root strands are clearly visible', '画面可见根须'),
+             'blocked': ('The root area is hidden or outside the view', '根区被遮挡或超出画面'),
+             'unclear': ('The selected view is inconclusive', '所选画面证据不足')},
+ 'review': 'Check a closer view of the root zone to compare strand color or longer-term '
+           'changes.',
+ 'review_zh': '根须颜色和变化请结合根区近照与后续同角度记录。',
+ 'region': True,
+ 'allow_photo': True,
+ 'single_frame': True,
+ 'photo_edge': 640,
+ 'video_edge': 512,
+ 'precheck': {'task': "Check the area below the stem. A plant held in a person's hand with "
+                      'its root area embedded in a dark dirt clump is out_of_scope. A '
+                      'transparent glass jar with strands visible below the stem, or an '
+                      'exposed pale branching cluster of roots, is usable. Use out_of_scope '
+                      'if the view shows only leaves and soil, without a transparent view '
+                      'below the stem.',
+              'choices': {'usable': ('The required view is present', '具备可用视图'),
+                          'out_of_scope': ('The required view is not present', '土块或容器遮住根区'),
+                          'unclear': ('Image evidence is unclear', '画面证据不足')}}}
 
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+
+def dark_earth_coverage(encoded):
+    with decoded_rgb(encoded) as frame:
+        channels = [channel.tobytes() for channel in frame.split()]
+        crop_area = frame.width * frame.height
+        warm = bright = 0
+        for red, green, blue in zip(*channels):
+            warm += red > 1.3 * green and green > 1.1 * blue
+            bright += min(red, green, blue) > 155
+        return warm / crop_area, bright / crop_area
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
-
-
-def main():
-    parser = argparse.ArgumentParser(description="植物根系健康（透明盆）分析工具")
-    parser.add_argument("--input", help="本地根系图像/视频文件路径")
-    parser.add_argument("--url", help="网络根系图像/视频的URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：植物场景默认 other")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示宠物健康分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在分析植物根系健康，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 根系健康分析失败: {str(e)}")
-        exit(1)
+def check_visibility(images):
+    measurements = [dark_earth_coverage(image) for image in images]
+    if all(warm >= 0.6 and bright < 0.025 for warm, bright in measurements):
+        return {"finding": "unclear", "analysis_status": "reviewed",
+                "observation": "Warm-colored material dominates the crop and root details are hard to verify",
+                "observation_zh": "所选区域以暖色材质为主，难以核实根须细节",
+                "frames_sampled": len(images), "sample_interval_seconds": SAMPLE_SECONDS,
+                "review": PROFILE["review"], "review_zh": PROFILE["review_zh"]}
+    return None
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main(PROFILE, view_check=check_visibility))
