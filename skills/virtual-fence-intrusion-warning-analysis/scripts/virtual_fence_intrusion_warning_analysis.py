@@ -1,96 +1,66 @@
-#!/usr/bin/env python3
-import sys
-import os
-
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+"""Record entry and exit at sampled times against an empty-zone reference."""
 
 import argparse
 import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
+import subprocess
 import sys
-import os
+from pathlib import Path
 
-from .config import *
+from PIL import Image, ImageChops
 
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
-
-
-def detect_intrusion(input_path=None, url=None, api_url=None, api_key=None, output_level=None):
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+from skills.phone_vision_runtime.scripts.runner import ReviewError, encode_photo
+from skills.video_review_runtime.scripts.engine import SAMPLE_SECONDS, sample_video
+from skills.video_review_runtime.scripts.measure import decoded_rgb
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def classify(images, empty, threshold):
+    samples = []
+    transitions = []
+    previous = None
+    for index, encoded in enumerate(images):
+        with decoded_rgb(encoded) as frame:
+            with frame.convert("L") as visible, ImageChops.difference(empty, visible) as difference:
+                changed = sum(difference.histogram()[28:]) / (visible.width * visible.height)
+        occupied = changed >= threshold
+        offset = index * SAMPLE_SECONDS
+        samples.append({"sample_seconds": offset, "visible_change_fraction": round(changed, 4),
+                        "above_threshold": occupied})
+        if previous is not None and occupied != previous:
+            transitions.append({"first_sample_seconds": offset, "transition": "entered" if occupied else "left"})
+        previous = occupied
+    return {"samples": samples, "transitions": transitions}
 
 
-def main():
-    parser = argparse.ArgumentParser(description="虚拟围栏越界预警分析工具")
-    parser.add_argument("--input", help="本地视频文件路径")
-    parser.add_argument("--url", help="网络视频URL地址")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示虚拟围栏越界预警分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Compare a selected zone to an empty reference in a fixed-camera clip.")
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--empty-reference", required=True, type=Path)
+    parser.add_argument("--region", type=int, nargs=4, required=True, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"))
+    parser.add_argument("--threshold", type=float, default=0.08)
+    parser.add_argument("--consent", action="store_true")
+    args = parser.parse_args(argv)
+    if not args.consent:
+        parser.error("Confirm approval to read both the clip and empty reference.")
+    left, top, right, bottom = args.region
+    if not (0 <= left <= right - 10 <= 90 and 0 <= top <= bottom - 10 <= 90):
+        parser.error("Enter a selected region with ordered boundaries between 0 and 100.")
+    if not 0.01 <= args.threshold <= 1:
+        parser.error("Choose a changed area threshold between 0.01 and 1.")
     try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在检测越界入侵，请稍候...")
-        output_content = detect_intrusion(
-            input_path=args.input,
-            url=args.url,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 虚拟围栏越界预警分析失败: {str(e)}")
-        exit(1)
+        reference = encode_photo(args.empty_reference, max_edge=640, region=args.region)
+        video = sample_video(args.input, region=args.region, preserve_aspect=False)
+        with decoded_rgb(reference) as empty_rgb, decoded_rgb(video[0]) as sample:
+            with empty_rgb.convert("L") as empty_gray:
+                with empty_gray.resize(sample.size, Image.Resampling.BILINEAR) as empty:
+                    result = classify(video, empty, args.threshold)
+    except (OSError, ReviewError, subprocess.TimeoutExpired, ImportError) as error:
+        print(error if isinstance(error, ReviewError) else "Check the local reference, clip, and installed decoder.", file=sys.stderr)
+        return 1
+    print(json.dumps({"analysis_status": "reviewed", **result,
+                      "review_zh": "变化可来自物体、照明或镜头移动。转折以抽样时点记录，请回看原片确认经过的对象。"},
+                     ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
