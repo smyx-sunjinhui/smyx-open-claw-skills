@@ -1,102 +1,44 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Estimate a repeat interval in a uniformly sampled accelerometer recording."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+from math import hypot, sqrt
+from statistics import mean, median, pstdev
 
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.video_review_runtime.scripts.measurements import bounded, main
+from skills.video_review_runtime.scripts.time_records import ordered_records
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
-
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
-
-
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
-
-
-def main():
-    parser = argparse.ArgumentParser(description="自闭症儿童刻板行为识别（转圈/摆手）工具")
-    parser.add_argument("--input", help="本地康复/家庭儿童行为视频文件路径")
-    parser.add_argument("--url", help="网络康复/家庭儿童行为视频的URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：自闭症儿童行为分析场景默认 other")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示自闭症儿童刻板行为识别分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在识别儿童重复性刻板动作（转圈/摆手/摇晃）并统计频次/持续时间，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 自闭症儿童刻板行为识别失败: {str(e)}")
-        exit(1)
+def summarize(source):
+    axis = bounded(-32, 32)
+    rows = ordered_records(source, {"time_s": bounded(0, 86400), "ax_g": axis, "ay_g": axis, "az_g": axis},
+                           minimum=50, numeric_only=False)
+    step = median(right[0] - left[0] for left, right in zip(rows, rows[1:]))
+    if len(rows) > 6000 or not 0.004 <= step <= 0.1 or rows[-1][0] - rows[0][0] < 4:
+        raise ValueError("Use 4 seconds or more of data at 10 to 250 Hz, with up to 6000 rows.")
+    if any(abs((right[0] - left[0]) - step) > step * 0.08 for left, right in zip(rows, rows[1:])):
+        raise ValueError("Choose a continuous uniformly sampled segment.")
+    magnitude = [hypot(x, y, z) for _, x, y, z in rows]
+    baseline = mean(magnitude)
+    spread = pstdev(magnitude)
+    output = {"magnitude_std_g": round(spread, 4), "sample_count": len(rows), "period_s": None}
+    if spread < 0.02:
+        return {**output, "motion_status": "low_variation"}
+    signal = [value - baseline for value in magnitude]
+    first_lag = max(2, round(0.25 / step))
+    last_lag = min(len(rows) // 3, round(1.8 / step))
+    correlation = []
+    for lag in range(first_lag, last_lag + 1):
+        left, right = signal[:-lag], signal[lag:]
+        energy = sqrt(sum(v * v for v in left) * sum(v * v for v in right))
+        correlation.append(sum(a * b for a, b in zip(left, right)) / energy if energy else 0.0)
+    peaks = [(score, index) for index, score in enumerate(correlation[1:-1], 1)
+             if score >= correlation[index - 1] and score > correlation[index + 1]]
+    if not peaks or max(score for score, _ in peaks) < 0.52:
+        return {**output, "motion_status": "no_reliable_period"}
+    strongest = max(score for score, _ in peaks)
+    score, offset = next((score, index) for score, index in peaks if score >= max(0.52, 0.90 * strongest))
+    return {**output, "motion_status": "repeating_motion_candidate",
+            "period_s": round((first_lag + offset) * step, 3), "periodicity_score": round(score, 4)}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main("Accelerometer repetition review", summarize))
