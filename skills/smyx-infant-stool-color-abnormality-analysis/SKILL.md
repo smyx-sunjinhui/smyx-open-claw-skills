@@ -1,6 +1,6 @@
 ---
 name: "smyx-infant-stool-color-abnormality-analysis"
-version: "1.2.0"
+version: "1.2.1"
 license: "MIT-0"
 displayName: "Photograph Color Reference Review | 照片区域颜色与灰卡对照"
 description: "Measure a selected sample color relative to a neutral gray patch captured in the same photograph. | 用同一照片内的中性灰卡作参考，测量手动框选区域的相对颜色。"

@@ -1,100 +1,57 @@
-#!/usr/bin/env python3
-import sys
-import os
-
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+"""Estimate a photographed sample span from user-marked ruler endpoints."""
 
 import argparse
 import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
+from math import hypot
+from pathlib import Path
 import sys
-import os
 
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.phone_vision_runtime.scripts.runner import ReviewError, read_photo
+from skills.video_review_runtime.scripts.measurements import bounded
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
+def endpoints(value):
+    try:
+        coordinates = tuple(map(float, value.split(",")))
+    except ValueError:
+        coordinates = ()
+    if len(coordinates) != 4:
+        raise argparse.ArgumentTypeError("Use x1,y1,x2,y2 for each pair of endpoints.")
+    return coordinates
 
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
 
-
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def span(pair, width, height):
+    left, top, right, bottom = pair
+    if not (0 <= left < width and 0 <= right < width and 0 <= top < height and 0 <= bottom < height):
+        raise ValueError("Mark both endpoints within the oriented photograph.")
+    distance = hypot(right - left, bottom - top)
+    if distance < 5:
+        raise ValueError("Choose clearly separated endpoints at least 5 pixels apart.")
+    return distance
 
 
 def main():
-    parser = argparse.ArgumentParser(description="爬宠排泄物形态识别（尿酸/粪便）工具")
-    parser.add_argument("--input",
-                        help="本地爬宠箱排泄物高清图像或视频静态帧文件路径（建议俯拍，含已知尺寸参考物，分辨率≥1080p）")
-    parser.add_argument("--url", help="网络爬宠箱排泄物高清图像/视频的URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：爬宠排泄物场景默认 other")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示爬宠排泄物历史评估记录清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
+    parser = argparse.ArgumentParser(description="Ruler-referenced photograph measurement")
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--segment", type=endpoints, required=True)
+    parser.add_argument("--ruler", type=endpoints, required=True)
+    parser.add_argument("--ruler-mm", type=bounded(0.1, 1000), required=True)
+    parser.add_argument("--consent", action="store_true")
     args = parser.parse_args()
-
+    if not args.consent:
+        parser.error("Ask for explicit approval before reading the selected photograph.")
     try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在分析爬宠排泄物：尿酸面积/颜色 + 粪便颜色/形态/血便，对比物种正常范围，评估肾脏与肠道健康，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 爬宠排泄物形态识别失败: {str(e)}")
-        exit(1)
+        width, height = read_photo(args.input).size
+        measure_px = span(args.segment, width, height)
+        scale_px = span(args.ruler, width, height)
+    except (ImportError, OSError, ValueError, ReviewError) as error:
+        print(str(error) or "Cannot measure the selected photograph.", file=sys.stderr)
+        return 1
+    print(json.dumps({"analysis_status": "reviewed", "image_px": [width, height],
+                      "scale_mm": args.ruler_mm, "segment_px": round(measure_px, 2),
+                      "estimated_span_mm": round(args.ruler_mm * measure_px / scale_px, 2)}, allow_nan=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

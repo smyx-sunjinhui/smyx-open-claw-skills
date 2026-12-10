@@ -1,6 +1,6 @@
 ---
 name: "smyx-child-dangerous-object-detection-analysis"
-version: "1.2.0"
+version: "1.2.1"
 license: "MIT-0"
 displayName: "Scissors Visibility Review | 照片中可见剪刀复核"
 description: "Locate plausible scissors in a selected local photograph and return candidate regions. | 在已同意读取的本机照片中定位候选剪刀并提供区域。"
