@@ -1,96 +1,76 @@
-#!/usr/bin/env python3
-import sys
-import os
-
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+"""Compare selected cat photographs using markings and visual similarity."""
 
 import argparse
 import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
+from pathlib import Path
 import sys
-import os
 
-from .config import *
+from PIL import ImageStat
 
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
-
-
-def recognize_cat(input_path=None, url=None, api_url=None, api_key=None, output_level=None):
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+from skills.phone_vision_runtime.scripts.runner import ReviewError, read_photo
+from skills.video_review_runtime.scripts.photo_regions import crop, region
+from skills.video_review_runtime.scripts.visual_models import mediapipe_image, read_pinned_model
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+MODEL_SIZE = 4_117_670
+MODEL_DIGEST = "bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40"
+
+
+def marking(photo, nose, fur):
+    nx1, ny1, nx2, ny2 = nose
+    fx1, fy1, fx2, fy2 = fur
+    if min(nx2, fx2) > max(nx1, fx1) and min(ny2, fy2) > max(ny1, fy1):
+        raise ValueError("Select distinct areas for nose and reference fur.")
+    surface = ImageStat.Stat(crop(photo, nose).convert("L")).median[0]
+    adjacent = ImageStat.Stat(crop(photo, fur).convert("L")).median[0]
+    if not 95 <= adjacent <= 254:
+        raise ValueError("Select clearly lit, light fur adjoining the nose.")
+    return surface / adjacent
+
+
+def compare(current, reference, args, model):
+    import mediapipe as mp
+
+    current_marking = marking(current, args.nose, args.fur)
+    reference_marking = marking(reference, args.reference_nose, args.reference_fur)
+    vision = mp.tasks.vision
+    options = vision.ImageEmbedderOptions(base_options=mp.tasks.BaseOptions(model_asset_buffer=model), l2_normalize=True)
+    with vision.ImageEmbedder.create_from_options(options) as detector:
+        first = detector.embed(mediapipe_image(crop(reference, args.reference_region).resize((224, 224))))
+        second = detector.embed(mediapipe_image(crop(current, args.region).resize((224, 224))))
+    similarity = vision.ImageEmbedder.cosine_similarity(first.embeddings[0], second.embeddings[0])
+    difference = abs(current_marking - reference_marking)
+    review = "manual_review"
+    if difference >= 0.30:
+        review = "nose_marking_difference_visible"
+    elif difference <= 0.18 and similarity >= 0.48:
+        review = "similar_markings_review"
+    return {"comparison_state": review, "appearance_cosine": round(similarity, 4),
+            "nose_to_fur_luminance": round(current_marking, 4),
+            "reference_nose_to_fur_luminance": round(reference_marking, 4),
+            "relative_luminance_difference": round(difference, 4)}
 
 
 def main():
-    parser = argparse.ArgumentParser(description="猫脸识别分析工具")
-    parser.add_argument("--input", help="本地图片/视频文件路径")
-    parser.add_argument("--url", help="网络图片/视频URL地址")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示猫脸识别分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
+    parser = argparse.ArgumentParser(description="Selected cat markings comparison")
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--model", type=Path, required=True)
+    for area in ("region", "nose", "fur", "reference-region", "reference-nose", "reference-fur"):
+        parser.add_argument("--" + area, type=region, required=True)
+    parser.add_argument("--consent", action="store_true")
     args = parser.parse_args()
-
+    if not args.consent:
+        parser.error("Ask for explicit approval before reading both selected photographs.")
     try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在识别猫脸，请稍候...")
-        output_content = recognize_cat(
-            input_path=args.input,
-            url=args.url,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 猫脸识别分析失败: {str(e)}")
-        exit(1)
+        output = compare(read_photo(args.input), read_photo(args.reference), args,
+                         read_pinned_model(args.model, MODEL_SIZE, MODEL_DIGEST))
+    except (ImportError, OSError, RuntimeError, ValueError, ReviewError) as error:
+        print(str(error) or "Cannot review the selected photographs.", file=sys.stderr)
+        return 1
+    print(json.dumps({"analysis_status": "reviewed", **output}, allow_nan=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
