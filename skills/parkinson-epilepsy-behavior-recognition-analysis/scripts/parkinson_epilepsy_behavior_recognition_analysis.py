@@ -1,96 +1,39 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Compare visible events manually marked in two reviewed windows."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+from skills.video_review_runtime.scripts.measurements import bounded, main, one_of, records
 
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+WINDOWS = ("reference", "comparison")
+SECONDS = bounded(0, 1e8)
+MINIMUM_DURATION = bounded(0.001, 1e8)
 
 
-def recognize_behavior(input_path=None, url=None, api_url=None, api_key=None, output_level=None):
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+def configure(parser):
+    parser.add_argument("--reference-s", type=MINIMUM_DURATION, required=True)
+    parser.add_argument("--comparison-s", type=MINIMUM_DURATION, required=True)
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def summarize_events(events, seconds):
+    last_end = 0.0
+    lengths = []
+    for start, end in events:
+        if not last_end <= start < end <= seconds:
+            raise ValueError("Use ordered, non-overlapping events inside each reviewed window.")
+        lengths.append(end - start)
+        last_end = end
+    total = sum(lengths)
+    return {"window_seconds": seconds, "event_count": len(lengths), "event_seconds": round(total, 3),
+            "event_fraction": round(min(1.0, total / seconds), 4),
+            "longest_event_seconds": round(max(lengths, default=0.0), 3)}
 
 
-def main():
-    parser = argparse.ArgumentParser(description="帕金森癫痫行为识别分析工具")
-    parser.add_argument("--input", help="本地视频/图片文件路径")
-    parser.add_argument("--url", help="网络视频/图片URL地址")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示帕金森癫痫行为识别分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在识别异常行为，请稍候...")
-        output_content = recognize_behavior(
-            input_path=args.input,
-            url=args.url,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 帕金森癫痫行为识别分析失败: {str(e)}")
-        exit(1)
+def summarize(path, reference_s, comparison_s):
+    fields = {"window": one_of(*WINDOWS), "start_s": SECONDS, "end_s": SECONDS}
+    groups = {name: [] for name in WINDOWS}
+    for window, start, end in records(path, fields, numeric_only=False, allow_empty=True):
+        groups[window].append((start, end))
+    return {name: summarize_events(groups[name], duration)
+            for name, duration in zip(WINDOWS, (reference_s, comparison_s))}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main("Visible movement interval comparison", summarize, configure=configure))

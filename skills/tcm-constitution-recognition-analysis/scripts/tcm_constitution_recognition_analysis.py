@@ -1,96 +1,41 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Measure display color in two explicitly selected regions of one photo."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+from PIL import ImageStat
 
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.video_review_runtime.scripts.photo_regions import crop, main, region
 
 
-def analyze_constitution(input_path=None, url=None, api_url=None, api_key=None, output_level=None):
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+def configure(parser):
+    parser.add_argument("--reference", type=region, required=True)
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def summarize_patch(patch):
+    histogram = patch.convert("L").histogram()
+    pixels = patch.width * patch.height
+    return {"median_rgb": ImageStat.Stat(patch).median,
+            "dark_fraction": round(sum(histogram[:32]) / pixels, 3),
+            "bright_fraction": round(sum(histogram[224:]) / pixels, 3)}
 
 
-def main():
-    parser = argparse.ArgumentParser(description="中医体质识别分析工具")
-    parser.add_argument("--input", help="本地图片/视频文件路径")
-    parser.add_argument("--url", help="网络图片/视频URL地址")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示中医体质识别分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在识别中医体质，请稍候...")
-        output_content = analyze_constitution(
-            input_path=args.input,
-            url=args.url,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 中医体质识别分析失败: {str(e)}")
-        exit(1)
+def inspect(target, *, photo, selected_region, reference):
+    left, top, right, bottom = selected_region
+    ref_left, ref_top, ref_right, ref_bottom = reference
+    if max(left, ref_left) < min(right, ref_right) and max(top, ref_top) < min(bottom, ref_bottom):
+        raise ValueError("Select a non-overlapping reference patch.")
+    target_stats = summarize_patch(target)
+    reference_stats = summarize_patch(crop(photo, reference))
+    ref_rgb = reference_stats["median_rgb"]
+    ref_quality = "usable_reference"
+    if max(reference_stats["dark_fraction"], reference_stats["bright_fraction"]) >= 0.50:
+        ref_quality = "reference_too_dark_or_bright"
+    elif max(ref_rgb) - min(ref_rgb) > 24:
+        ref_quality = "reference_color_cast"
+    difference = None
+    if ref_quality == "usable_reference":
+        difference = [value - baseline for value, baseline in zip(target_stats["median_rgb"], ref_rgb)]
+    return {"target": target_stats, "reference": reference_stats, "quality": ref_quality,
+            "target_minus_reference_rgb": difference}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main("Photo appearance and lighting comparison", inspect, configure))
