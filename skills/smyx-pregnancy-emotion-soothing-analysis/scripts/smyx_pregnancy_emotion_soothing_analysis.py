@@ -1,103 +1,53 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Summarize paired voluntary comfort ratings for self-selected sessions."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+from collections import defaultdict
+from statistics import median
 
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
-
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil
+from skills.video_review_runtime.scripts.measurements import bounded, csv_rows, main
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
-
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+FIELDS = ("activity_code", "duration_min", "before", "after")
+ACTIVITIES = ("quiet_rest", "music", "conversation", "reading", "other")
+rating = bounded(0, 10, parse=int)
+duration = bounded(0.1, 480)
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def summarize(path):
+    by_activity = defaultdict(list)
+    incomplete = 0
+    processed = 0
+    for line, (activity, minutes, before, after) in csv_rows(path, FIELDS):
+        processed += 1
+        if processed > 500 or activity not in ACTIVITIES:
+            raise ValueError(f"Check the activity code and row limit on row {line}.")
+        try:
+            elapsed = duration(minutes)
+            starting = rating(before) if before else None
+            finishing = rating(after) if after else None
+        except ValueError as error:
+            raise ValueError(f"Check the duration and voluntary ratings on row {line}.") from error
+        if starting is None or finishing is None:
+            incomplete += 1
+            continue
+        by_activity[activity].append((elapsed, finishing - starting))
 
-
-def main():
-    parser = argparse.ArgumentParser(description="孕妇情绪波动舒缓工具")
-    parser.add_argument("--input", help="本地孕妇家中/产检候诊室固定摄像头（可选麦克风）音视频文件路径")
-    parser.add_argument("--url", help="网络孕妇家中/产检候诊室固定摄像头（可选麦克风）音视频的URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：孕期情绪舒缓场景默认 other")
-    parser.add_argument("--open-id", required=True, help="当前用户的OpenID/UserId/用户名/手机号（孕妇或家人授权）")
-    parser.add_argument("--list", action='store_true', help="显示孕妇情绪波动舒缓历史安抚记录清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help="API访问密钥（必需）")
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
-
-    args = parser.parse_args()
-
-    try:
-        if args.open_id:
-            # 设置 Python 进程内的环境变量
-            ConstantEnumBase.CURRENT__OPEN_ID = args.open_id
-
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在检测孕妇情绪波动信号（哭泣/皱眉焦虑/长时间静坐不语/对话语气急促）并触发舒缓动作，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 孕妇情绪波动舒缓分析失败: {str(e)}")
-        exit(1)
+    if processed == 0:
+        raise ValueError("Enter at least one session.")
+    summaries = []
+    for activity, pairs in sorted(by_activity.items()):
+        changes = [change for _, change in pairs]
+        summaries.append({
+            "activity_code": activity,
+            "completed_sessions": len(pairs),
+            "total_minutes": round(sum(elapsed for elapsed, _ in pairs), 3),
+            "higher_after": sum(change > 0 for change in changes),
+            "unchanged_after": sum(change == 0 for change in changes),
+            "lower_after": sum(change < 0 for change in changes),
+            "median_change": median(changes) if len(pairs) >= 2 else None,
+        })
+    return {"completed_sessions": processed - incomplete, "incomplete_sessions": incomplete,
+            "by_activity": summaries}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main("Personal comfort-session ratings review", summarize))
