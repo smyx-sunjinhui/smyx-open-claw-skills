@@ -35,8 +35,11 @@ def summarize(frames, *, region):
                                    "largest_ankle_rise_frame_pct": round(max(foot_rises), 1)})
                     break
         recent.append((index, hips, ankles))
-    return {"measurement_state": "reviewed" if visible_frames >= 4 else "visibility_insufficient",
-            "visible_samples": visible_frames, "candidate_count": len(events), "ledge_candidates": events}
+    if visible_frames < 4:
+        return {"measurement_state": "visibility_insufficient", "visible_samples": visible_frames,
+                "candidate_count": 0, "ledge_candidates": []}
+    return {"measurement_state": "reviewed", "visible_samples": visible_frames,
+            "candidate_count": len(events), "ledge_candidates": events}
 
 
 if __name__ == "__main__":

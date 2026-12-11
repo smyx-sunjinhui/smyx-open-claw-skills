@@ -1,6 +1,6 @@
 ---
 name: "risk-analysis"
-version: "1.2.0"
+version: "1.2.1"
 license: "MIT-0"
 displayName: "Single-person marked-zone dwell review | 指定区域单人停留时长复核"
 description: "Measure continuous visible occupancy of a manually marked region in an authorized fixed-view clip | 复核固定镜头视频中单人在用户所标区域的可见连续停留时长"

@@ -1,6 +1,6 @@
 ---
 name: "smyx-child-window-climbing-detection-analysis"
-version: "1.2.0"
+version: "1.2.1"
 license: "MIT-0"
 displayName: "Marked-ledge upward movement review | 窗沿或台沿附近上移动作复核"
 description: "Locate visible upward hip and ankle movement with a wrist near a user-marked ledge | 在用户标记窗沿或台沿的短片中定位手腕靠近、髋部和脚踝同步上移的候选时点"

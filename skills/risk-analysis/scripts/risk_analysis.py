@@ -24,14 +24,17 @@ def summarize(frames, *, region, min_seconds):
             start = None
     if start is not None:
         intervals.append((start, last_inside))
+    if visible_samples < 4:
+        return {"measurement_state": "visibility_insufficient", "visible_samples": visible_samples,
+                "candidate_count": 0, "region_dwell": []}
     events = []
     for a, b in intervals:
         duration = (b - a) * SAMPLE_INTERVAL
         if duration >= min_seconds:
             events.append({"first_inside_s": a * SAMPLE_INTERVAL, "last_inside_s": b * SAMPLE_INTERVAL,
                            "observed_duration_s": duration})
-    return {"measurement_state": "reviewed" if visible_samples >= 4 else "visibility_insufficient",
-            "visible_samples": visible_samples, "candidate_count": len(events), "region_dwell": events}
+    return {"measurement_state": "reviewed", "visible_samples": visible_samples,
+            "candidate_count": len(events), "region_dwell": events}
 
 
 if __name__ == "__main__":
