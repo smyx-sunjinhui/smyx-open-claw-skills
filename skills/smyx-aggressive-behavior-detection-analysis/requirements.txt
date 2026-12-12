@@ -1,0 +1,4 @@
+onnxruntime>=1.24.4,<2
+numpy>=1.26,<3
+-r skills/phone_vision_runtime/requirements.txt
+-r skills/video_review_runtime/requirements.txt

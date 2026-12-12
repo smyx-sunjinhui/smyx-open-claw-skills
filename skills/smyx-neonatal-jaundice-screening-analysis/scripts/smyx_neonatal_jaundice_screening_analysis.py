@@ -1,102 +1,62 @@
-#!/usr/bin/env python3
-import sys
-import os
+"""Compare the decoded color of selected patches under comparable light."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+from pathlib import Path
 
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
+from PIL import ImageStat
 
-import requests
-import sys
-import os
-
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+from skills.phone_vision_runtime.scripts.runner import read_photo
+from skills.video_review_runtime.scripts.photo_regions import crop, main, region
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
-
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+def configure(parser):
+    parser.add_argument("--baseline", type=Path, required=True)
+    parser.add_argument("--neutral", type=region, required=True)
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def sample(patch):
+    rgb = ImageStat.Stat(patch).median
+    histogram = patch.convert("L").histogram()
+    limit = patch.width * patch.height / 2
+    clipped = sum(histogram[:32]) >= limit or sum(histogram[240:]) >= limit
+    return rgb, clipped
 
 
-def main():
-    parser = argparse.ArgumentParser(description="新生儿黄疸筛查（面部皮肤颜色）工具")
-    parser.add_argument("--input", help="本地新生儿面部高清图像/短视频文件路径")
-    parser.add_argument("--url", help="网络新生儿面部高清图像/短视频的URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：新生儿健康筛查场景默认 other")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示新生儿黄疸筛查分析列表清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
+def subtract(left, right):
+    return [main_channel - reference_channel for main_channel, reference_channel in zip(left, right)]
 
-    args = parser.parse_args()
 
-    try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
+def comparable_neutral(before, after, before_clipped, after_clipped):
+    return (not before_clipped and not after_clipped and
+            max(before) - min(before) <= 20 and max(after) - min(after) <= 20 and
+            max(abs(value) for value in subtract(after, before)) <= 18)
 
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
 
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
+def inspect(current, *, photo, selected_region, baseline, neutral):
+    left, top, right, bottom = selected_region
+    ref_left, ref_top, ref_right, ref_bottom = neutral
+    if max(left, ref_left) < min(right, ref_right) and max(top, ref_top) < min(bottom, ref_bottom):
+        raise ValueError("Select non-overlapping patches for the target and neutral card.")
 
-        print("🔍 正在分析新生儿巩膜颜色与面部皮肤黄染指数并估算黄疸风险等级，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
+    previous = read_photo(baseline)
+    if previous.size != photo.size:
+        raise ValueError("Use two images with the same displayed dimensions and framing.")
+    before, before_clipped = sample(crop(previous, selected_region))
+    after, after_clipped = sample(current)
+    neutral_before, ref_before_clipped = sample(crop(previous, neutral))
+    neutral_after, ref_after_clipped = sample(crop(photo, neutral))
 
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 新生儿黄疸筛查失败: {str(e)}")
-        exit(1)
+    difference = None
+    if not comparable_neutral(neutral_before, neutral_after, ref_before_clipped, ref_after_clipped):
+        state = "reference_inconsistent"
+    elif before_clipped or after_clipped:
+        state = "target_exposure_unusable"
+    else:
+        state = "comparable_reference"
+        difference = subtract(subtract(after, neutral_after), subtract(before, neutral_before))
+    return {"comparison_state": state, "target_rgb_before": before, "target_rgb_after": after,
+            "neutral_rgb_before": neutral_before, "neutral_rgb_after": neutral_after,
+            "reference_relative_rgb_change": difference}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main("Paired photo color and lighting review", inspect, configure))

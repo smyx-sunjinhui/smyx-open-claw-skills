@@ -1,102 +1,87 @@
-# !/usr/bin/env python3
-import sys
-import os
+"""Measure projected spacing of visible goat heads in a photograph."""
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-sys.path.insert(0, parent_dir)
+from math import dist
+from pathlib import Path
 
-import argparse
-import json
-import mimetypes
-import traceback
-from datetime import datetime
+from PIL import Image, ImageStat
 
-import requests
-import sys
-import os
+from skills.video_review_runtime.scripts.measurements import bounded
+from skills.video_review_runtime.scripts.photo_regions import crop, main, region
+from skills.video_review_runtime.scripts.visual_models import read_pinned_model
 
-from .config import *
-
-from .skill import skill
-
-from skills.smyx_common.scripts.util import RequestUtil, OpenIdUtil
+MODEL_SIZE = 54_478_120
+MODEL_SHA256 = "1cfd1c86e0d9e5d5f95178bcd95ee9a4e8386a624cd3c57519f27ff58cac7f28"
+EYE_SCORE = 0.60
 
 
-def analyze_video(input_path=None, url=None, pet_type=None, api_url=None, api_key=None, output_level=None):
-    if pet_type:
-        ConstantEnum.DEFAULT__PET_TYPE = pet_type
-
-    input_path = input_path or url
-    return skill.get_output_analysis(input_path)
+def configure(parser):
+    parser.add_argument("--second", type=region, required=True)
+    parser.add_argument("--near-pct", type=bounded(1, 50), required=True)
+    parser.add_argument("--model", type=Path, required=True)
 
 
-def show_analyze_list(open_id, start_time=None, end_time=None):
-    output_content = skill.get_output_analysis_list(open_id=open_id)
-    return output_content
+def project(photo, selected, session):
+    import numpy as np
+
+    width, height = photo.size
+    left, top, right, bottom = [value * size / 100 for value, size in
+                                zip(selected, (width, height, width, height))]
+    extent = 1.25 * max(right - left, bottom - top)
+    origin_x = (left + right - extent) / 2
+    origin_y = (top + bottom - extent) / 2
+    sampled = photo.transform((256, 256), Image.Transform.AFFINE,
+                              (extent / 256, 0, origin_x, 0, extent / 256, origin_y),
+                              resample=Image.Resampling.BILINEAR)
+    means = np.asarray((123.675, 116.28, 103.53), dtype=np.float32)
+    scales = np.asarray((58.395, 57.12, 57.375), dtype=np.float32)
+    tensor = ((np.asarray(sampled, dtype=np.float32) - means) / scales).transpose(2, 0, 1)[None]
+    output_x, output_y = session.run(["simcc_x", "simcc_y"], {"input": tensor})
+    x, y = output_x[0, :2], output_y[0, :2]
+    scores = np.minimum(x.max(axis=1), y.max(axis=1))
+    points = list(zip(origin_x + x.argmax(axis=1) * extent / 512,
+                      origin_y + y.argmax(axis=1) * extent / 512))
+    if not np.all(np.isfinite(scores) & (scores >= EYE_SCORE)):
+        return None
+    if dist(*points) < max(3, min(width, height) * 0.003):
+        return None
+    if not all(left <= px <= right and top <= py <= bottom for px, py in points):
+        return None
+    return tuple((a + b) / 2 for a, b in zip(*points))
 
 
-def main():
-    parser = argparse.ArgumentParser(description="畜禽争斗行为识别工具")
-    parser.add_argument("--input", help="本地畜禽舍图像/视频文件路径")
-    parser.add_argument("--url", help="网络畜禽舍图像/视频URL地址")
-    parser.add_argument("--pet-type", choices=["cat", "dog", "other"], default=ConstantEnum.DEFAULT__PET_TYPE,
-                        help="类别标识：cat, dog, other，默认 other")
-    parser.add_argument("--open-id", required=False, help=argparse.SUPPRESS)
-    parser.add_argument("--list", action='store_true', help="显示畜禽争斗行为识别历史报告清单")
-    parser.add_argument("--api-url", help="服务端API地址")
-    parser.add_argument("--api-key", help=argparse.SUPPRESS)
-    parser.add_argument("--output", help="结果输出文件路径")
-    parser.add_argument("--detail", choices=["basic", "standard", "json"],
-                        default=ConstantEnum.DEFAULT__OUTPUT_LEVEL,
-                        help="输出详细程度")
-    parser.add_argument("--export-env-only", action='store_true',
-                        help="仅输出 export 命令设置环境变量，不执行分析")
+def overlap_fraction(first, second):
+    a, b, c, d = first
+    w, x, y, z = second
+    overlap = max(0, min(c, y) - max(a, w)) * max(0, min(d, z) - max(b, x))
+    return overlap / min((c - a) * (d - b), (y - w) * (z - x))
 
-    args = parser.parse_args()
 
+def inspect(first_patch, *, photo, selected_region, second, near_pct, model):
+    import onnxruntime as ort
+
+    other_patch = crop(photo, second)
+    if overlap_fraction(selected_region, second) >= 0.45:
+        raise ValueError("Select a distinct region for each goat.")
+    unclear = {"spacing": "unclear", "distance_pct_of_image_width": None, "near_threshold_pct": near_pct}
+    if any(ImageStat.Stat(patch.convert("L")).stddev[0] < 8 for patch in (first_patch, other_patch)):
+        return unclear
+
+    weights = read_pinned_model(model, MODEL_SIZE, MODEL_SHA256)
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 2
     try:
-        # 初始化内部用户身份；不要求用户输入，也不在帮助信息中展示。
-        OpenIdUtil.resolve_current_open_id(args.open_id, use_current=bool(args.open_id))
+        session = ort.InferenceSession(weights, options, providers=["CPUExecutionProvider"])
+        first = project(photo, selected_region, session)
+        other = project(photo, second, session)
+    except (ort.capi.onnxruntime_pybind11_state.Fail, ort.capi.onnxruntime_pybind11_state.RuntimeException) as error:
+        raise ValueError("The selected model could not process this image.") from error
 
-        # 检查必需参数
-        if args.list:
-            open_id = ConstantEnum.CURRENT__OPEN_ID
-            result = show_analyze_list(open_id)
-            print(result)
-            exit(0)
-
-        # 检查必需参数
-        if not args.input and not args.url:
-            print("❌ 错误: 必须提供 --input 或 --url 参数")
-            exit(1)
-
-        print("🔍 正在识别畜禽争斗行为，请稍候...")
-        output_content = analyze_video(
-            input_path=args.input,
-            url=args.url,
-            pet_type=args.pet_type,
-            api_url=args.api_url,
-            api_key=args.api_key,
-            output_level=args.detail
-        )
-
-        print(output_content)
-
-        # 保存到文件
-        if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                if args.detail == "full":
-                    json.dump(result, f, ensure_ascii=False, indent=2)
-                else:
-                    f.write(output_content)
-            print(f"✅ 结果已保存到: {args.output}")
-
-    except Exception as e:
-        traceback.print_stack()
-        print(f"❌ 畜禽争斗行为识别失败: {str(e)}")
-        exit(1)
+    if first is None or other is None:
+        return unclear
+    distance = dist(first, other) / photo.width * 100
+    return {"spacing": "near_in_image" if distance <= near_pct else "apart_in_image",
+            "distance_pct_of_image_width": round(distance, 2), "near_threshold_pct": near_pct}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main("Goat head spacing in a photograph", inspect, configure))
