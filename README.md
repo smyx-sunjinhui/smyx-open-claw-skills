@@ -6,6 +6,20 @@
 - [English skill library and installation links](https://lifeemergence.com/en/scene.html)
 - [全部技能源码 · Browse all skill packages](./skills)
 
+## 快速开始 · Quick start
+
+从本地视频样例开始。安装后，打开样例页下载测试视频，按步骤运行并核对输出中的画面变化时间。
+Start with the local video example. After installation, download the sample clip, follow the run instructions, and check the timestamps for visible changes.
+
+```sh
+npx skills add smyx-sunjinhui/smyx-open-claw-skills --skill local-video-activity-analysis
+```
+
+[中文运行步骤与测试视频](https://lifeemergence.com/skills/video-review/?lang=zh-CN&src=github) · [English instructions and sample clip](https://lifeemergence.com/en/skills/video-review/?src=github)
+
+将命令中的技能名换成 `phone-appearance-inspection` 或 `smyx-litter-box-usage-monitor-analysis`，即可安装下方两个样例对应的技能。
+To install either of the other example skills, replace the skill name with `phone-appearance-inspection` or `smyx-litter-box-usage-monitor-analysis`.
+
 ## 可直接复现的样例 · Reproducible examples
 
 | 用途 | 中文样例 | English example |
