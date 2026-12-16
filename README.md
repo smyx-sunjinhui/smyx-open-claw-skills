@@ -1,2 +1,21 @@
-# smyx-open-claw-skills
-生命涌现技能库
+# 生命涌现技能库 · Life Emergence Skills
+
+按场景查找、安装和试用生命信号与图像观察技能。
+
+- [中文技能目录与安装入口](https://lifeemergence.com/scene.html?lang=zh-CN)
+- [English skill library and installation links](https://lifeemergence.com/en/scene.html)
+- [全部技能源码 · Browse all skill packages](./skills)
+
+## 可直接复现的样例 · Reproducible examples
+
+| 用途 | 中文样例 | English example |
+| --- | --- | --- |
+| 标记固定机位的画面变化 | [本地视频画面变化](https://lifeemergence.com/skills/video-review/?lang=zh-CN&src=github) | [Local video activity](https://lifeemergence.com/en/skills/video-review/?src=github) |
+| 复核收机照片中的外观缺陷 | [二手手机外观质检](https://lifeemergence.com/skills/phone-inspection/?lang=zh-CN&src=github) | [Used-phone inspection](https://lifeemergence.com/en/skills/phone-inspection/?src=github) |
+| 观察指定画面范围内是否有猫 | [猫砂盆画面观察](https://lifeemergence.com/skills/litter-tray/?lang=zh-CN&src=github) | [Litter tray observation](https://lifeemergence.com/en/skills/litter-tray/?src=github) |
+
+样例页提供输入文件、预期输出、安装依赖及运行方式。每个 Skill 的 `SKILL.md` 也记录了其适用条件。使用自己的素材前请确认授权。
+
+Each example includes an input, expected output, dependencies and run instructions. See each package's `SKILL.md` for scope and prerequisites.
+
+在 [Discussions](https://github.com/smyx-sunjinhui/smyx-open-claw-skills/discussions) 反馈复现结果时，欢迎附上运行环境和使用的样本类型。
