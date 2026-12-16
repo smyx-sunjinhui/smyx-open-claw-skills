@@ -19,3 +19,12 @@
 Each example includes an input, expected output, dependencies and run instructions. See each package's `SKILL.md` for scope and prerequisites.
 
 在 [Discussions](https://github.com/smyx-sunjinhui/smyx-open-claw-skills/discussions) 反馈复现结果时，欢迎附上运行环境和使用的样本类型。
+
+## 六个专题 · Six topics
+
+- [健康守护](https://lifeemergence.com/skills/topics/care/?lang=zh-CN) · [Health and care](https://lifeemergence.com/en/skills/topics/care/)
+- [儿童成长](https://lifeemergence.com/skills/topics/child-development/?lang=zh-CN) · [Child development](https://lifeemergence.com/en/skills/topics/child-development/)
+- [宠物健康](https://lifeemergence.com/skills/topics/animals/?lang=zh-CN) · [Animal observation](https://lifeemergence.com/en/skills/topics/animals/)
+- [植物健康](https://lifeemergence.com/skills/topics/plants/?lang=zh-CN) · [Plant observation](https://lifeemergence.com/en/skills/topics/plants/)
+- [安全与行为应用](https://lifeemergence.com/skills/topics/safety-and-activity/?lang=zh-CN) · [Safety and activity](https://lifeemergence.com/en/skills/topics/safety-and-activity/)
+- [应用工具](https://lifeemergence.com/skills/topics/practical-tools/?lang=zh-CN) · [Practical tools](https://lifeemergence.com/en/skills/topics/practical-tools/)
