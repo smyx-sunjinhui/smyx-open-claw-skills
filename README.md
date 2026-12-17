@@ -22,6 +22,12 @@ npx skills add smyx-sunjinhui/smyx-open-claw-skills --skill local-video-activity
 将命令中的技能名换成 `phone-appearance-inspection` 或 `smyx-litter-box-usage-monitor-analysis`，即可安装下方两个样例对应的技能。
 To install either of the other example skills, replace the skill name with `phone-appearance-inspection` or `smyx-litter-box-usage-monitor-analysis`.
 
+### 付费云复核 · Paid cloud review
+
+标注 `signed-openapi-review` 的技能会先提取本机证据，再由生命涌现模型复核。使用已开通额度的 OpenAPI 账号，在命令环境设置 `SMYX_OPENAPI_ACCESS_KEY` 和 `SMYX_OPENAPI_SECRET_KEY`。每次确认后，成功复核扣 1 个分析额度。按各技能说明添加 `--confirm-paid-cloud`。[申请 OpenAPI 接入](https://lifeemergence.com/contact/?topic=developer)
+
+Skills marked `signed-openapi-review` extract evidence on the device and use Life Emergence's hosted model for the review. Set `SMYX_OPENAPI_ACCESS_KEY` and `SMYX_OPENAPI_SECRET_KEY` for an activated account. Each approved, successful review uses one analysis credit. See the skill's instructions for `--confirm-paid-cloud`. [Request OpenAPI access](https://lifeemergence.com/en/contact/?topic=developer)
+
 ## 可直接复现的样例 · Reproducible examples
 
 | 用途 | 中文样例 | English example |
