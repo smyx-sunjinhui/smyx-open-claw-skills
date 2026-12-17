@@ -38,4 +38,6 @@ def summarize(frames, *, region, min_seconds):
 
 
 if __name__ == "__main__":
-    raise SystemExit(run_clip("Single-person marked-zone dwell review", summarize, dwell=True))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("risk-analysis", lambda: run_clip('Single-person marked-zone dwell review', summarize, dwell=True)))

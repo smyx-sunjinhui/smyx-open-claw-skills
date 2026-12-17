@@ -25,4 +25,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Measured drying-cycle profile comparison", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-adaptive-pet-drying-temperature-analysis", lambda: main('Measured drying-cycle profile comparison', summarize)))

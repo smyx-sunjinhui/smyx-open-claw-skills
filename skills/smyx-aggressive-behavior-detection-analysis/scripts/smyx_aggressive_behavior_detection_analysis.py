@@ -84,4 +84,6 @@ def inspect(first_patch, *, photo, selected_region, second, near_pct, model):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Goat head spacing in a photograph", inspect, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-aggressive-behavior-detection-analysis", lambda: main('Goat head spacing in a photograph', inspect, configure)))
