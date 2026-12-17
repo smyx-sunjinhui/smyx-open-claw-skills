@@ -7,4 +7,6 @@ PROFILE = {"title": "Local Clip Change Timeline", "analysis": "timeline"}
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("custom-timelapse-analysis", lambda: main(PROFILE)))

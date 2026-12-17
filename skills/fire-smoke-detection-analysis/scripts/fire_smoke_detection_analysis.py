@@ -16,4 +16,6 @@ PROFILE = {'title': 'Smoke and Flame Footage Review',
  'allow_photo': True}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("fire-smoke-detection-analysis", lambda: main(PROFILE)))

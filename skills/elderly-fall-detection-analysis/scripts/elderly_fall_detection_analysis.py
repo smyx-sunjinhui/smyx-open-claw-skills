@@ -29,4 +29,6 @@ def review_floor_sequence(frames):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(video=True, summarize_clip=review_floor_sequence))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("elderly-fall-detection-analysis", lambda: main(video=True, summarize_clip=review_floor_sequence)))

@@ -49,4 +49,6 @@ def configure(parser):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Visible facial movement review", review, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("human-emotion-recognition-analysis", lambda: main('Visible facial movement review', review, configure)))

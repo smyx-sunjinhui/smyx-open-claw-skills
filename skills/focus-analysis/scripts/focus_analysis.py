@@ -14,4 +14,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Task session continuity review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("focus-analysis", lambda: main('Task session continuity review', summarize)))
