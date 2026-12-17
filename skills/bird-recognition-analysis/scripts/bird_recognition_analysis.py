@@ -13,4 +13,6 @@ PROFILE = {'title': 'Bird Footage Review',
  'review_zh': '物种和连续行为需更多角度或人工确认。'}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("bird-recognition-analysis", lambda: main(PROFILE)))

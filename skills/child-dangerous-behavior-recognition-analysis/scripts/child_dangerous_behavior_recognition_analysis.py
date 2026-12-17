@@ -49,4 +49,6 @@ def summarize(frames, *, region, min_seconds):
 
 
 if __name__ == "__main__":
-    raise SystemExit(run_clip("Marked area entry review", summarize, dwell=True, sample_interval=INTERVAL))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("child-dangerous-behavior-recognition-analysis", lambda: run_clip('Marked area entry review', summarize, dwell=True, sample_interval=INTERVAL)))

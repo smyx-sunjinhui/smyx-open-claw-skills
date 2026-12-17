@@ -39,4 +39,6 @@ def cli():
 
 
 if __name__ == "__main__":
-    raise SystemExit(cli())
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("contactless-vital-signs-monitoring-analysis", lambda: cli()))

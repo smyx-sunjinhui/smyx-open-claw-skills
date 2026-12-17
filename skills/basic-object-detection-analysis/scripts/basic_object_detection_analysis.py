@@ -15,4 +15,6 @@ PROFILE = {'title': 'Visible Object Review',
  'review_zh': '物体的具体种类、位置与数量需查看原视频。'}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("basic-object-detection-analysis", lambda: main(PROFILE)))

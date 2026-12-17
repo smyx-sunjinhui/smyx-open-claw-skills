@@ -14,4 +14,6 @@ PROFILE = {'title': 'Reptile Basking and Hiding Observation',
  'review_zh': '体温、温区偏好和长期活动需另行测量。'}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-reptile-thermoregulation-behavior-analysis", lambda: main(PROFILE)))

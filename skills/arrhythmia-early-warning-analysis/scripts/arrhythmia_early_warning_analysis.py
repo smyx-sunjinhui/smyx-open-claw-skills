@@ -24,4 +24,6 @@ def summarize(source, *, sampling_hz, mark_gap_ms):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Beat interval annotation review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("arrhythmia-early-warning-analysis", lambda: main('Beat interval annotation review', summarize, configure=configure)))

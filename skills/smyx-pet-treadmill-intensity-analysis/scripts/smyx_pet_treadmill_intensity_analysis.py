@@ -29,4 +29,6 @@ def summarize(path, max_gap_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Measured pet treadmill session", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-treadmill-intensity-analysis", lambda: main('Measured pet treadmill session', summarize, configure=configure)))
