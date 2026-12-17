@@ -14,4 +14,6 @@ PROFILE = {'title': 'Pet Activity Review',
  'review_zh': '未采样时段的行为和原因需要其他证据。'}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("pet-behavior-detection-analysis", lambda: main(PROFILE)))

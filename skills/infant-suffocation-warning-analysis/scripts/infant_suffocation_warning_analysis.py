@@ -29,4 +29,6 @@ def summarize(path, clip_seconds):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Care recording visibility log", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("infant-suffocation-warning-analysis", lambda: main('Care recording visibility log', summarize, configure=configure)))

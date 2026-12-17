@@ -36,4 +36,6 @@ def summarize(path, reference_s, comparison_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Visible movement interval comparison", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("parkinson-epilepsy-behavior-recognition-analysis", lambda: main('Visible movement interval comparison', summarize, configure=configure)))

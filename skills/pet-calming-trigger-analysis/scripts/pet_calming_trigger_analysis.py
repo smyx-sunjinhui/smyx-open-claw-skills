@@ -24,4 +24,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Pet trigger observation log", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("pet-calming-trigger-analysis", lambda: main('Pet trigger observation log', summarize)))
