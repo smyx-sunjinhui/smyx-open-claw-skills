@@ -38,4 +38,6 @@ def inspect(target, *, photo, selected_region, reference):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Photo appearance and lighting comparison", inspect, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("tcm-constitution-recognition-analysis", lambda: main('Photo appearance and lighting comparison', inspect, configure)))

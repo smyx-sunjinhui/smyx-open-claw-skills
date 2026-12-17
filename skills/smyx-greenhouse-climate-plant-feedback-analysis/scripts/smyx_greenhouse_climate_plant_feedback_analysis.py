@@ -33,4 +33,6 @@ def summarize(path, temp_low, temp_high, rh_low, rh_high):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Greenhouse climate readings", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-greenhouse-climate-plant-feedback-analysis", lambda: main('Greenhouse climate readings', summarize, configure=configure)))

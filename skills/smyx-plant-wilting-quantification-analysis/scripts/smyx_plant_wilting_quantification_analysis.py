@@ -38,4 +38,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-plant-wilting-quantification-analysis", lambda: main()))

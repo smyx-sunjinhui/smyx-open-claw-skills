@@ -41,4 +41,6 @@ def summarize(source, *, threshold_g_per_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Abrupt acceleration change review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-elderly-nightmare-startle-detect-analysis", lambda: main('Abrupt acceleration change review', summarize, configure=configure)))

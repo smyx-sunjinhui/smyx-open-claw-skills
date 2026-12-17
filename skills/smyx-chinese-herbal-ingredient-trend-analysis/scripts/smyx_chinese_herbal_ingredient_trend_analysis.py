@@ -20,4 +20,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Plant material instrumental color change", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-chinese-herbal-ingredient-trend-analysis", lambda: main('Plant material instrumental color change', summarize)))

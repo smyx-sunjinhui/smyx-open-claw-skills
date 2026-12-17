@@ -18,4 +18,6 @@ def summarize(source, *, threshold_m):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Boundary approach log", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("stranger-approach-warning-analysis", lambda: main('Boundary approach log', summarize, configure=configure)))

@@ -22,4 +22,6 @@ def summarize(source, *, tolerance_c):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Thermal instrument comparison", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-thermal-fever-screening-analysis", lambda: main('Thermal instrument comparison', summarize, configure=configure)))

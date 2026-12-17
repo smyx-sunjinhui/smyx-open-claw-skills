@@ -21,4 +21,6 @@ def summarize(path, review_above_c):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Livestock thermometer readings", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-livestock-fever-detection-analysis", lambda: main('Livestock thermometer readings', summarize, configure=configure)))

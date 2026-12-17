@@ -42,4 +42,6 @@ def summarize(path, review_mg_l):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Fish surface and instrument log", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-fish-gasping-ammonia-warning-analysis", lambda: main('Fish surface and instrument log', summarize, configure=configure)))

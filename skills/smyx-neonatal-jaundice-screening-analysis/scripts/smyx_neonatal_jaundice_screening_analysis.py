@@ -59,4 +59,6 @@ def inspect(current, *, photo, selected_region, baseline, neutral):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Paired photo color and lighting review", inspect, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-neonatal-jaundice-screening-analysis", lambda: main('Paired photo color and lighting review', inspect, configure)))

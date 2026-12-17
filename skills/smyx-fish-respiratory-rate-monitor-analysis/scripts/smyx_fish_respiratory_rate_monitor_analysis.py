@@ -13,4 +13,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Recorded fish gill-cover cadence", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-fish-respiratory-rate-monitor-analysis", lambda: main('Recorded fish gill-cover cadence', summarize)))

@@ -22,4 +22,6 @@ PROFILE = {'title': 'Reptile Tail Tip Shape Review',
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-reptile-tail-loss-detection-analysis", lambda: main(PROFILE)))

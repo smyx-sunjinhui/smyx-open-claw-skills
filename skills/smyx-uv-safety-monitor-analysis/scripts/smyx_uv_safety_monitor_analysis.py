@@ -24,4 +24,6 @@ def summarize(path, max_gap_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Measured UV irradiance integral", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-uv-safety-monitor-analysis", lambda: main('Measured UV irradiance integral', summarize, configure=configure)))

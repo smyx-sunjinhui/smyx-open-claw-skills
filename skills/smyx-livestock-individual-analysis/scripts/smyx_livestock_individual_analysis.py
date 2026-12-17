@@ -19,4 +19,6 @@ PROFILE = {'title': 'Selected Livestock Outline Review',
  'video_edge': 640}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-livestock-individual-analysis", lambda: main(PROFILE)))

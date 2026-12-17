@@ -20,4 +20,6 @@ def summarize(path, official_start_s, tolerance_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Race start timing review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-race-foul-detection-analysis", lambda: main('Race start timing review', summarize, configure=configure)))

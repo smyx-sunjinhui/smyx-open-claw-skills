@@ -39,4 +39,6 @@ def summarize(path, review_delay_min):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Self-confirmed schedule log", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-elderly-medication-compliance-analysis", lambda: main('Self-confirmed schedule log', summarize, configure=configure)))

@@ -14,4 +14,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Selected practice record review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-rehab-motivation-encouragement-analysis", lambda: main('Selected practice record review', summarize)))

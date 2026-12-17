@@ -68,4 +68,6 @@ def inspect(patch, *, photo, selected_region, dark_cutoff):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Pet waste photograph outline review", inspect, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-stool-morphology-recognition-analysis", lambda: main('Pet waste photograph outline review', inspect, configure)))

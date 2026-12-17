@@ -31,4 +31,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Weighed pet food comparison", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-picky-eater-detection-analysis", lambda: main('Weighed pet food comparison', summarize)))

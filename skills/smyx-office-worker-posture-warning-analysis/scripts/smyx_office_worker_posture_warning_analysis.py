@@ -17,4 +17,6 @@ def summarize(path, review_minutes):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Desk posture interval review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-office-worker-posture-warning-analysis", lambda: main('Desk posture interval review', summarize, configure=configure)))

@@ -15,4 +15,6 @@ def observe(images):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE, observer=observe))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-lawn-health-assessment-analysis", lambda: main(PROFILE, observer=observe)))

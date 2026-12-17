@@ -23,4 +23,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Exported screen-use timing review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-teen-screen-addiction-detection-analysis", lambda: main('Exported screen-use timing review', summarize)))

@@ -22,4 +22,6 @@ def summarize(path, px_per_mm):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Marked hand displacement", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-elderly-hand-tremor-detection-analysis", lambda: main('Marked hand displacement', summarize, configure=configure)))

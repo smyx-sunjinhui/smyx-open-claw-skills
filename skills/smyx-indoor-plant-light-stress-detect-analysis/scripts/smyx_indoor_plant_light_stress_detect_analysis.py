@@ -15,4 +15,6 @@ PROFILE = {'title': 'Plant Illumination Review',
  'single_frame': True}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-indoor-plant-light-stress-detect-analysis", lambda: main(PROFILE)))

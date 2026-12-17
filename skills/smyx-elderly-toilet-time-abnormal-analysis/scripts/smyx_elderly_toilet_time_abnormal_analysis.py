@@ -19,4 +19,6 @@ def summarize(path, review_duration_min):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Timestamp-only visit durations", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-elderly-toilet-time-abnormal-analysis", lambda: main('Timestamp-only visit durations', summarize, configure=configure)))

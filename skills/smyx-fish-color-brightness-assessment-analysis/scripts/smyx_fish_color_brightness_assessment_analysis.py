@@ -13,4 +13,6 @@ PROFILE = {'title': 'Fish Color Appearance',
  'review_zh': '跨时段比对需保持照明一致，定量需参照物。'}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-fish-color-brightness-assessment-analysis", lambda: main(PROFILE)))

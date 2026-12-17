@@ -43,4 +43,6 @@ def summarize(frames, *, region):
 
 
 if __name__ == "__main__":
-    raise SystemExit(run_clip("Marked-ledge upward movement review", summarize, sample_interval=INTERVAL))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-child-window-climbing-detection-analysis", lambda: run_clip('Marked-ledge upward movement review', summarize, sample_interval=INTERVAL)))

@@ -16,4 +16,6 @@ PROFILE = {'title': 'Visual Summary',
  'review_zh': '连续事件与画面外的信息需复核。'}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("visual-summary-analysis", lambda: main(PROFILE)))

@@ -15,4 +15,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Reviewed duty station coverage", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("staff-absence-detection-analysis", lambda: main('Reviewed duty station coverage', summarize)))

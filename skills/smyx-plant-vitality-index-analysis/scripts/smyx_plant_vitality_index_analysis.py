@@ -23,4 +23,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Repeated plant leaf measurements", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-plant-vitality-index-analysis", lambda: main('Repeated plant leaf measurements', summarize)))

@@ -20,4 +20,6 @@ def summarize(path, review_above_c):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Drying compartment readings", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-drying-box-heat-stress-analysis", lambda: main('Drying compartment readings', summarize, configure=configure)))

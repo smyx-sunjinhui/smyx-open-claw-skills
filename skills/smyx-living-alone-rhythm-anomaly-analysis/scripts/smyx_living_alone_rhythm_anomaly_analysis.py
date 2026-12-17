@@ -38,4 +38,6 @@ def summarize(path, review_deviation_min):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Daily log and reference-time comparison", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-living-alone-rhythm-anomaly-analysis", lambda: main('Daily log and reference-time comparison', summarize, configure=configure)))

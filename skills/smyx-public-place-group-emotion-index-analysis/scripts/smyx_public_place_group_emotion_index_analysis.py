@@ -22,4 +22,6 @@ def summarize(source, *, headcount_threshold):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Venue occupancy review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-public-place-group-emotion-index-analysis", lambda: main('Venue occupancy review', summarize, configure=configure)))

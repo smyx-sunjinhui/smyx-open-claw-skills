@@ -30,4 +30,6 @@ def summarize(path, as_of, days_ahead):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Recorded care appointment reminder", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-vaccination-reminder-analysis", lambda: main('Recorded care appointment reminder', summarize, configure=configure)))

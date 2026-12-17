@@ -16,4 +16,6 @@ def summarize(path, session_gap_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Logged cup lifts and drinking sessions", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-elderly-drinking-frequency-analysis", lambda: main('Logged cup lifts and drinking sessions', summarize, configure=configure)))

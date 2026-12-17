@@ -22,4 +22,6 @@ PROFILE = {'title': 'Grooming Tool Contact Review',
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-grooming-effectiveness-analysis", lambda: main(PROFILE)))

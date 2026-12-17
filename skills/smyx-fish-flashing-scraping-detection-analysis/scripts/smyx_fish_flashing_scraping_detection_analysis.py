@@ -20,4 +20,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Aquarium boundary contact log", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-fish-flashing-scraping-detection-analysis", lambda: main('Aquarium boundary contact log', summarize)))

@@ -19,4 +19,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Calibrated pet silhouette measurements", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-body-condition-score-3d-analysis", lambda: main('Calibrated pet silhouette measurements', summarize)))

@@ -21,4 +21,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Control-adjusted plant chamber CO₂ trend", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-plant-night-respiration-rate-analysis", lambda: main('Control-adjusted plant chamber CO₂ trend', summarize)))

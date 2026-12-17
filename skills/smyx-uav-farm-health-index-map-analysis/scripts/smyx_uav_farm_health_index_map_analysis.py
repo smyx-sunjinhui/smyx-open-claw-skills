@@ -27,4 +27,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Aligned red and near-infrared NDVI grid", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-uav-farm-health-index-map-analysis", lambda: main('Aligned red and near-infrared NDVI grid', summarize)))

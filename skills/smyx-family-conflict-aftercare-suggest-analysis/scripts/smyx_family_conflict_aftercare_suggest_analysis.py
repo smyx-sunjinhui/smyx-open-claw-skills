@@ -33,4 +33,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Discussion follow-up log", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-family-conflict-aftercare-suggest-analysis", lambda: main('Discussion follow-up log', summarize)))

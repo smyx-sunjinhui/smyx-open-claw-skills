@@ -15,4 +15,6 @@ PROFILE = {'title': 'Fruit Color Cue Review',
  'allow_photo': True}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-fruit-ripeness-grading-analysis", lambda: main(PROFILE)))

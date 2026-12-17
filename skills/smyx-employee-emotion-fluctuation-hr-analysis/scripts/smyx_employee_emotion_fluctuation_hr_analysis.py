@@ -34,4 +34,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Anonymous paired team self-report summary", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-employee-emotion-fluctuation-hr-analysis", lambda: main('Anonymous paired team self-report summary', summarize)))

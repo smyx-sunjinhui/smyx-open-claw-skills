@@ -41,4 +41,6 @@ def inspect(current, *, photo, selected_region, reference):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Care camera view comparison", inspect, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-infant-suffocation-risk-detection-analysis", lambda: main('Care camera view comparison', inspect, configure)))

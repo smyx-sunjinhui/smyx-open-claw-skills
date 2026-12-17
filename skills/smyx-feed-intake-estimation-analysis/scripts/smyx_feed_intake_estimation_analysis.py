@@ -11,4 +11,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Measured Feed Intake Estimate", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-feed-intake-estimation-analysis", lambda: main('Measured Feed Intake Estimate', summarize)))

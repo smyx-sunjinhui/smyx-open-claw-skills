@@ -17,4 +17,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Pet resting breathing count comparison", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-respiratory-rate-abnormal-detect-analysis", lambda: main('Pet resting breathing count comparison', summarize)))

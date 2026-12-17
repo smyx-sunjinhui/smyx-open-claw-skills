@@ -30,4 +30,6 @@ def summarize(path, yaw_review_deg, down_review_deg):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Reviewed head direction", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-driver-head-pose-abnormality-analysis", lambda: main('Reviewed head direction', summarize, configure=configure)))

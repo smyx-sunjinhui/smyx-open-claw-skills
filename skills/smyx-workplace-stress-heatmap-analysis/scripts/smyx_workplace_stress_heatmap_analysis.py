@@ -20,4 +20,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Anonymized workplace occupancy grid", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-workplace-stress-heatmap-analysis", lambda: main('Anonymized workplace occupancy grid', summarize)))

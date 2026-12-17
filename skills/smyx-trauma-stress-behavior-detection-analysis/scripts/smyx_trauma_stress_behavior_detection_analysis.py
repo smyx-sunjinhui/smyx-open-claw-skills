@@ -28,4 +28,6 @@ def summarize(path, clip_seconds):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Evacuation drill timeline review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-trauma-stress-behavior-detection-analysis", lambda: main('Evacuation drill timeline review', summarize, configure=configure)))

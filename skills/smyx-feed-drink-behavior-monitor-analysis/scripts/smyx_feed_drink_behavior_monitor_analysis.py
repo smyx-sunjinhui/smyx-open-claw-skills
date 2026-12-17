@@ -24,4 +24,6 @@ PROFILE = {'title': 'Farm Animal Feeder and Drinker View',
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-feed-drink-behavior-monitor-analysis", lambda: main(PROFILE)))

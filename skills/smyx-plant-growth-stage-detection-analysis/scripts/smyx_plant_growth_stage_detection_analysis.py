@@ -23,4 +23,6 @@ PROFILE = {'title': 'Plant Flower and Fruit Visibility',
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-plant-growth-stage-detection-analysis", lambda: main(PROFILE)))

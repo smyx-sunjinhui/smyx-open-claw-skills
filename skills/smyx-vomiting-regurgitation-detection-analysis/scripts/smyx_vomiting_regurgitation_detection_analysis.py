@@ -19,4 +19,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Pet mouth evidence log", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-vomiting-regurgitation-detection-analysis", lambda: main('Pet mouth evidence log', summarize)))

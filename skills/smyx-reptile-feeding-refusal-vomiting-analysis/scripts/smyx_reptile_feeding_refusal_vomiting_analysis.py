@@ -16,4 +16,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Reviewed reptile feeding outcomes", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-reptile-feeding-refusal-vomiting-analysis", lambda: main('Reviewed reptile feeding outcomes', summarize)))

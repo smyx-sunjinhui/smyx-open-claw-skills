@@ -45,4 +45,6 @@ def inspect(patch, *, photo, selected_region, reference, min_darkening, area_thr
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Surface change and cleaning review", inspect, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-poop-clean-trigger-analysis", lambda: main('Surface change and cleaning review', inspect, configure)))

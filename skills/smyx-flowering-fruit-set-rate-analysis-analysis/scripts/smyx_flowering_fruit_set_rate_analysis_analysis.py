@@ -14,4 +14,6 @@ PROFILE = {'title': 'Visible Flower and Fruit Set Review',
  'allow_photo': True}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-flowering-fruit-set-rate-analysis-analysis", lambda: main(PROFILE)))

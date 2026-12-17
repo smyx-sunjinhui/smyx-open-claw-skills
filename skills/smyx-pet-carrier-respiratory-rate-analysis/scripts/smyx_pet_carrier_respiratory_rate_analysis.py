@@ -15,4 +15,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Pet carrier breathing count review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-carrier-respiratory-rate-analysis", lambda: main('Pet carrier breathing count review', summarize)))

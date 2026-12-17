@@ -12,4 +12,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Posture duration and movement review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pregnant-posture-fatigue-detection-analysis", lambda: main('Posture duration and movement review', summarize)))

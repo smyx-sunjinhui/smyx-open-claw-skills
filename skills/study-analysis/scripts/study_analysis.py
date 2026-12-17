@@ -13,4 +13,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Reviewed study activity log", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("study-analysis", lambda: main('Reviewed study activity log', summarize)))

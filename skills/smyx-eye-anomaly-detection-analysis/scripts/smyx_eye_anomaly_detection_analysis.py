@@ -18,4 +18,6 @@ def inspect(patch, *, photo, selected_region):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Eye photograph exposure review", inspect))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-eye-anomaly-detection-analysis", lambda: main('Eye photograph exposure review', inspect)))

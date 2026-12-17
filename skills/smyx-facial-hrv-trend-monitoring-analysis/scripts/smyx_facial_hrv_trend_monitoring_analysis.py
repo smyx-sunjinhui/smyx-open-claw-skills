@@ -33,4 +33,6 @@ def summarize(source, *, window_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Beat interval variability review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-facial-hrv-trend-monitoring-analysis", lambda: main('Beat interval variability review', summarize, configure=configure)))

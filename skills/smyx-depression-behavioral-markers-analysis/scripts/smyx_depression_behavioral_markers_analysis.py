@@ -32,4 +32,6 @@ def summarize(path, *, from_date, to_date):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Daily activity duration review", summarize, configure=configure_date_range))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-depression-behavioral-markers-analysis", lambda: main('Daily activity duration review', summarize, configure=configure_date_range)))

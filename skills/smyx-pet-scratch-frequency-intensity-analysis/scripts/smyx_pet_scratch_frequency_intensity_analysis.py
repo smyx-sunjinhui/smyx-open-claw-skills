@@ -21,4 +21,6 @@ def summarize(path, join_gap_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Reviewed scratching-board intervals", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-scratch-frequency-intensity-analysis", lambda: main('Reviewed scratching-board intervals', summarize, configure=configure)))

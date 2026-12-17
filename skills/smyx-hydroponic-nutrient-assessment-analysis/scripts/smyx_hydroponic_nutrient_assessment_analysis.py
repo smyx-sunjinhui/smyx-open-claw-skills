@@ -13,4 +13,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Hydroponic EC Trend", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-hydroponic-nutrient-assessment-analysis", lambda: main('Hydroponic EC Trend', summarize)))

@@ -32,4 +32,6 @@ def summarize(source, *, start_s, end_s, tolerance_s):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Breathing marks agreement review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-elderly-tachypnea-detection-analysis", lambda: main('Breathing marks agreement review', summarize, configure=configure)))

@@ -1,15 +1,27 @@
 ---
 name: smyx-pet-climbing-frame-heatmap-analysis
-version: 1.0.25
+version: 1.0.26
 license: MIT-0
 displayName: Climbing Frame Activity Heatmap | 宠物爬架画面活动热图
 description: Map where the visible scene changes within a fixed-camera view of a climbing frame. | 对固定机位、用户框选的爬架画面生成变化热图。
 metadata:
-  processing-mode: local-file
+  processing-mode: signed-openapi-review
   retention-policy: default-discard-one-month-max
+  openclaw:
+    requires:
+      env:
+      - SMYX_OPENAPI_ACCESS_KEY
+      - SMYX_OPENAPI_SECRET_KEY
+    primaryEnv: SMYX_OPENAPI_SECRET_KEY
 ---
-
 # Climbing Frame Activity Heatmap | 宠物爬架画面活动热图
+
+## 生命涌现付费云复核 | Paid cloud review
+
+新版在本机提取证据，由生命涌现公司的模型生成复核结果。请使用已开通的生命涌现 OpenAPI 账号，在命令环境中配置 `SMYX_OPENAPI_ACCESS_KEY` 和 `SMYX_OPENAPI_SECRET_KEY`。每次成功生成复核结果扣减 1 个账号分析额度。开始前向用户说明这次会发送筛选后的测量值和状态，请用户确认云端处理及扣减，然后使用 `--confirm-paid-cloud`。`--consent`（适用时）仍用于授权本机访问文件。原始文件留在本机。输出保留原来的本机字段，并增加 `company_model_review`。服务端拒绝无额度账号。
+
+This version extracts evidence locally. Life Emergence runs the paid model review on its own service. Configure `SMYX_OPENAPI_ACCESS_KEY` and `SMYX_OPENAPI_SECRET_KEY` for an activated OpenAPI account. A successful review consumes one analysis credit. Explain that only selected measurements and statuses are sent, obtain explicit consent for cloud processing and the credit debit, then pass `--confirm-paid-cloud`. Where required, `--consent` continues to control local file access. Raw input remains on the device. Results retain their local fields and add `company_model_review`. The service rejects accounts with no available credits.
+
 
 Map where the visible scene changes within a fixed-camera view of a climbing frame. 对固定机位、用户框选的爬架画面生成变化热图。
 
@@ -19,7 +31,7 @@ Use Python 3.11 or newer and one of the supported formats, MP4, MOV, AVI. Obtain
 
 ```sh
 python -m pip install -r requirements.txt
-python -m scripts.smyx_pet_climbing_frame_heatmap_analysis --input ./rack.mp4 --region 10 10 90 90 --consent
+python -m scripts.smyx_pet_climbing_frame_heatmap_analysis --input ./rack.mp4 --region 10 10 90 90 --consent --confirm-paid-cloud
 ```
 
 Rows run top to bottom and columns left to right. A larger value means a greater proportion of changed pixels in that cell. Use the original video to attribute the change. 四行四列按从上到下、从左到右排列。数值越大表示格内变化像素占比越高，请回看原片确认变化来源。

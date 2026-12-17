@@ -54,4 +54,6 @@ def check_visibility(images):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE, view_check=check_visibility))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-root-health-transparent-pot-analysis", lambda: main(PROFILE, view_check=check_visibility)))

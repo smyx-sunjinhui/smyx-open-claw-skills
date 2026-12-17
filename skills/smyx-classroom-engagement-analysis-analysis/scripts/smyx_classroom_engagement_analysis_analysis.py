@@ -22,4 +22,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Classroom group activity log", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-classroom-engagement-analysis-analysis", lambda: main('Classroom group activity log', summarize)))

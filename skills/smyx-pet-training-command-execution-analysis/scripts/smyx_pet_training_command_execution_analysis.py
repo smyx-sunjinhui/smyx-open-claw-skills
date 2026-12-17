@@ -36,4 +36,6 @@ PROFILE = {'title': 'Dog Training Pose Review',
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-training-command-execution-analysis", lambda: main(PROFILE)))

@@ -26,4 +26,6 @@ def summarize(source, *, max_gap_pct):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Pet mouth and object geometry review", summarize, configure=configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-pica-behavior-recognition-analysis", lambda: main('Pet mouth and object geometry review', summarize, configure=configure)))

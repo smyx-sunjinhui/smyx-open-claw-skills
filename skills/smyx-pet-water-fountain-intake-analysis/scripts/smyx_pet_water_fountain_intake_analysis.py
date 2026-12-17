@@ -13,4 +13,6 @@ PROFILE = {'title': 'Pet Drinking Observation',
  'review_zh': '实际饮水量需秤重或设备计量。'}
 
 if __name__ == "__main__":
-    raise SystemExit(main(PROFILE))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-pet-water-fountain-intake-analysis", lambda: main(PROFILE)))

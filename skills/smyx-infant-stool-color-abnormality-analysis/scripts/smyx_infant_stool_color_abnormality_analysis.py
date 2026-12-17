@@ -22,4 +22,6 @@ def inspect(patch, *, photo, selected_region, neutral_region):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Photograph color reference review", inspect, configure))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-infant-stool-color-abnormality-analysis", lambda: main('Photograph color reference review', inspect, configure)))

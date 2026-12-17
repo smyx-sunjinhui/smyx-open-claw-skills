@@ -11,4 +11,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Reviewed companion-presence intervals", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("unaccompanied-monitoring-analysis", lambda: main('Reviewed companion-presence intervals', summarize)))

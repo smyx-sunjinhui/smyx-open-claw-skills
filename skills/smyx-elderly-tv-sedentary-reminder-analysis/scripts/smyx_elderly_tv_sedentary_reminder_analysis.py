@@ -15,4 +15,6 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Reviewed television viewing and seated intervals", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-elderly-tv-sedentary-reminder-analysis", lambda: main('Reviewed television viewing and seated intervals', summarize)))
