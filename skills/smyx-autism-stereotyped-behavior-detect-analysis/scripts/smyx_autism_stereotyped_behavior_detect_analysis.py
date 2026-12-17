@@ -41,4 +41,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Accelerometer repetition review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-autism-stereotyped-behavior-detect-analysis", lambda: main('Accelerometer repetition review', summarize)))

@@ -14,4 +14,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Bedtime routine review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-child-bedtime-soothing-analysis", lambda: main('Bedtime routine review', summarize)))

@@ -35,4 +35,6 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main("Anonymous dialogue overlap review", summarize))
+    from skills.paid_cloud_runtime.scripts.review import run
+
+    raise SystemExit(run("smyx-child-social-interaction-analysis-analysis", lambda: main('Anonymous dialogue overlap review', summarize)))
