@@ -8,6 +8,8 @@
 
 ## 快速开始 · Quick start
 
+[免安装运行 8 秒样例](https://lifeemergence.com/skills/video-review/?lang=zh-CN&src=github#example) · [Run the 8-second sample in your browser](https://lifeemergence.com/en/skills/video-review/?src=github#example)
+
 从本地视频样例开始。安装后，打开样例页下载测试视频，按步骤运行并核对输出中的画面变化时间。
 Start with the local video example. After installation, download the sample clip, follow the run instructions, and check the timestamps for visible changes.
 
