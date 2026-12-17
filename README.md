@@ -34,6 +34,27 @@ Each example includes an input, expected output, dependencies and run instructio
 
 在 [Discussions](https://github.com/smyx-sunjinhui/smyx-open-claw-skills/discussions) 反馈复现结果时，欢迎附上运行环境和使用的样本类型。
 
+## 宠物观察 · Pet observation
+
+**爬宠晒点与躲避观察 · Reptile basking and hiding.** 准备 Python 3.11+、Ollama 和一段你同意本次处理的本地视频。技能从开头抽样最多四帧，输出可复核的移动、躲避或停留线索。 Use a short local clip you have approved for processing. The skill samples up to four frames for visible movement, shelter use or resting. [运行步骤和模型要求 · Setup and model requirements](./skills/smyx-reptile-thermoregulation-behavior-analysis/SKILL.md)
+
+```sh
+npx skills add smyx-sunjinhui/smyx-open-claw-skills --skill smyx-reptile-thermoregulation-behavior-analysis
+```
+
+**宠物跑步机记录 · Measured treadmill log.** 在已安装的技能目录，把下面的合成记录保存为 `record.csv`。预期覆盖 10 秒，估算皮带移动 10 米，记录的脉搏样本为 0。 Save the synthetic data below as `record.csv` in the installed skill folder. Expected results are 10 seconds covered, 10 metres of estimated belt travel, and zero pulse samples. [技能包与输入说明 · Skill package and input format](./skills/smyx-pet-treadmill-intensity-analysis/SKILL.md)
+
+```csv
+elapsed_s,speed_m_s,heart_bpm
+0,1.0,
+5,1.0,
+10,1.0,
+```
+
+```sh
+python3 -m scripts.smyx_pet_treadmill_intensity_analysis --input ./record.csv --consent --max-gap-s 15
+```
+
 ## 六个专题 · Six topics
 
 - [健康守护](https://lifeemergence.com/skills/topics/care/?lang=zh-CN) · [Health and care](https://lifeemergence.com/en/skills/topics/care/)
