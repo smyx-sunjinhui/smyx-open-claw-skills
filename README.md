@@ -8,19 +8,19 @@
 
 ## 快速开始 · Quick start
 
-[免安装运行 8 秒样例](https://lifeemergence.com/skills/video-review/?lang=zh-CN&src=github#example) · [Run the 8-second sample in your browser](https://lifeemergence.com/en/skills/video-review/?src=github#example)
+先选一个样例。有额度的开发者账号可以继续试用安装版。 Choose an example below. An activated developer account can then try the installed skill.
 
-从本地视频样例开始。安装后，打开样例页下载测试视频，按步骤运行并核对输出中的画面变化时间。
-Start with the local video example. After installation, download the sample clip, follow the run instructions, and check the timestamps for visible changes.
+| 用途 | 中文入口 | English |
+| --- | --- | --- |
+| 免安装找出固定机位中的亮度变化 | [运行 8 秒样例](https://lifeemergence.com/skills/video-review/?lang=zh-CN&src=github) | [Run the 8-second sample](https://lifeemergence.com/en/skills/video-review/?src=github) |
+| 复核守宫是否可见以及在洞口的位置 | [10 秒定格样例与人工参考](https://lifeemergence.com/skills/reptile-observation/?lang=zh-CN&src=github) | [Reptile clip and human reference](https://lifeemergence.com/en/skills/reptile-observation/?src=github) |
+| 用一台待收手机的照片试跑外观质检 | [查看样例与门店试用](https://lifeemergence.com/skills/phone-inspection/?lang=zh-CN&src=github) | [Inspection sample and store pilot](https://lifeemergence.com/en/skills/phone-inspection/?src=github) |
+
+安装本地视频技能：
 
 ```sh
 npx skills add smyx-sunjinhui/smyx-open-claw-skills --skill local-video-activity-analysis
 ```
-
-[中文运行步骤与测试视频](https://lifeemergence.com/skills/video-review/?lang=zh-CN&src=github) · [English instructions and sample clip](https://lifeemergence.com/en/skills/video-review/?src=github)
-
-将命令中的技能名换成 `phone-appearance-inspection` 或 `smyx-litter-box-usage-monitor-analysis`，即可安装下方两个样例对应的技能。
-To install either of the other example skills, replace the skill name with `phone-appearance-inspection` or `smyx-litter-box-usage-monitor-analysis`.
 
 ### 付费云复核 · Paid cloud review
 
@@ -28,13 +28,9 @@ To install either of the other example skills, replace the skill name with `phon
 
 Skills marked `signed-openapi-review` extract evidence on the device and use Life Emergence's hosted model for the review. Set `SMYX_OPENAPI_ACCESS_KEY` and `SMYX_OPENAPI_SECRET_KEY` for an activated account. Each approved, successful review uses one analysis credit. See the skill's instructions for `--confirm-paid-cloud`. [Request OpenAPI access](https://lifeemergence.com/en/contact/?topic=developer)
 
-## 可直接复现的样例 · Reproducible examples
+其他样例 · Other examples
 
-| 用途 | 中文样例 | English example |
-| --- | --- | --- |
-| 标记固定机位的画面变化 | [本地视频画面变化](https://lifeemergence.com/skills/video-review/?lang=zh-CN&src=github) | [Local video activity](https://lifeemergence.com/en/skills/video-review/?src=github) |
-| 复核收机照片中的外观缺陷 | [二手手机外观质检](https://lifeemergence.com/skills/phone-inspection/?lang=zh-CN&src=github) | [Used-phone inspection](https://lifeemergence.com/en/skills/phone-inspection/?src=github) |
-| 观察指定画面范围内是否有猫 | [猫砂盆画面观察](https://lifeemergence.com/skills/litter-tray/?lang=zh-CN&src=github) | [Litter tray observation](https://lifeemergence.com/en/skills/litter-tray/?src=github) |
+[猫砂盆画面观察](https://lifeemergence.com/skills/litter-tray/?lang=zh-CN&src=github) · [Litter tray observation](https://lifeemergence.com/en/skills/litter-tray/?src=github)
 
 样例页提供输入文件、预期输出、安装依赖及运行方式。每个 Skill 的 `SKILL.md` 也记录了其适用条件。使用自己的素材前请确认授权。
 
