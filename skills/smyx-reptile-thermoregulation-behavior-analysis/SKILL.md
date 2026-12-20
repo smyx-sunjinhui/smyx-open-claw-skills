@@ -1,6 +1,6 @@
 ---
 name: smyx-reptile-thermoregulation-behavior-analysis
-version: 1.0.26
+version: 1.0.27
 license: MIT-0
 displayName: Reptile Basking and Hiding Observation | 爬宠晒点与躲避观察
 description: Review visible movement, hiding or resting in reptile footage. | 复核爬宠可见的移动、躲避或停留。
@@ -44,3 +44,9 @@ The JSON contains the observed category, the sample count and interval, and what
 JSON 包含观察类别、抽样帧数、间隔和待复核条件。画面证据不足时返回无法确认。模型回包异常时提示回看原片。体温、温区偏好和长期活动需另行测量。
 
 [Privacy and local processing | 隐私和本机处理](PRIVACY.md)
+
+## 样例与试用反馈 | Example and trial feedback
+
+[中文样例](https://lifeemergence.com/skills/reptile-observation/?lang=zh-CN)。下载 10 秒定格样例，核对守宫位置与可见度。页面附人工参考和试用反馈。
+
+[English example](https://lifeemergence.com/en/skills/reptile-observation/). Download the ten-second still clip to check the gecko’s location and visibility. The page includes human review notes and a trial feedback form.

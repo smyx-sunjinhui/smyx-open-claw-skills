@@ -2,7 +2,7 @@
 name: local-video-activity-analysis
 description: Find brightness and visible image changes in an authorized local clip for timestamped playback review.
   | 在授权本地视频中定位画面变亮、变暗和画面变化，按时间回看片段。
-version: 1.0.4
+version: 1.0.5
 displayName: Local Video Activity Analysis | 本地视频亮度与画面变化
 license: MIT-0
 metadata:
@@ -54,3 +54,9 @@ Use `python scripts/retention.py --list` to view active receipts. To locate an a
 Report the inspected interval, brightness range, and segments marked `visual_change` or `lighting_change`. Large camera moves, reflections or editing cuts can also change the image. An empty list means that no changes met the current method in the inspected part. / 返回检查区间、亮度范围，以及画面变化或亮度变化的区间。移动机位、反光和剪辑切换也会触发。空列表仅表示所检查部分未达到当前标记条件。
 
 This skill offers image-signal analysis. It cannot identify people, interpret emotions, diagnose, or determine whether an event is safe. / 本技能提供画面信号分析，不识别身份、不判断情绪、不做诊断，也不能据此判定现场安全。
+
+## 样例与试用反馈 | Example and trial feedback
+
+[中文样例](https://lifeemergence.com/skills/video-review/?lang=zh-CN)。在浏览器运行 8 秒样例，核对第 4 秒亮度变化。
+
+[English example](https://lifeemergence.com/en/skills/video-review/). Run the eight-second example in your browser and check the brightness change at 4 seconds.
