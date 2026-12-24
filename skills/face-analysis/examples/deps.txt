@@ -1,0 +1,5 @@
+Pillow>=11,<13
+PyYAML==6.0.3
+SQLAlchemy==2.0.46
+imageio-ffmpeg>=0.6,<1
+pydash==8.0.6

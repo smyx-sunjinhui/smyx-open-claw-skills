@@ -1,0 +1,18 @@
+{
+  "analysis_status": "reviewed",
+  "pulse_bpm": {
+    "observations": 4,
+    "median": 73.5,
+    "min": 72.0,
+    "max": 75.0
+  },
+  "breaths_per_min": {
+    "observations": 4,
+    "median": 15.5,
+    "min": 14.0,
+    "max": 17.0
+  },
+  "paired_observations": 4,
+  "elapsed_s": 6.0,
+  "gap_count": 0
+}
