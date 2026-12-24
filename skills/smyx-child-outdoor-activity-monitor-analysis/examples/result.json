@@ -1,0 +1,11 @@
+{
+  "analysis_status": "reviewed",
+  "seconds_by_state": {
+    "outdoor_active": 1.5,
+    "outdoor_stationary": 1.5,
+    "indoors": 1.5,
+    "unobserved": 1.5
+  },
+  "unlogged_seconds": 1.5,
+  "verified_outdoor_seconds": 3.0
+}

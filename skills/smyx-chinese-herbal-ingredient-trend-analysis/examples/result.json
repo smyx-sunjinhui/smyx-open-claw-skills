@@ -1,0 +1,25 @@
+{
+  "analysis_status": "reviewed",
+  "observations": 4,
+  "elapsed_hours": 3.0,
+  "series": [
+    {
+      "elapsed_h": 2.0,
+      "lightness_change": 0.0,
+      "a_star_change": 0.0,
+      "delta_e_cie76_against_first": 0.0
+    },
+    {
+      "elapsed_h": 3.0,
+      "lightness_change": 0.0,
+      "a_star_change": 0.0,
+      "delta_e_cie76_against_first": 0.0
+    },
+    {
+      "elapsed_h": 4.0,
+      "lightness_change": 0.0,
+      "a_star_change": 0.0,
+      "delta_e_cie76_against_first": 0.0
+    }
+  ]
+}

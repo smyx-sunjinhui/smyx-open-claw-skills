@@ -1,0 +1,11 @@
+{
+  "analysis_status": "reviewed",
+  "seconds_by_state": {
+    "reading": 3.0,
+    "quiet_activity": 1.5,
+    "settling": 1.5
+  },
+  "unlogged_seconds": 1.5,
+  "routine_span_s": 7.5,
+  "first_settling_elapsed_s": 4.0
+}

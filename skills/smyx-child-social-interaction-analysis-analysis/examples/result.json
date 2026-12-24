@@ -1,0 +1,13 @@
+{
+  "analysis_status": "reviewed",
+  "marked_seconds": {
+    "A": 3.0,
+    "B": 3.0
+  },
+  "intervals_by_speaker": {
+    "A": 2,
+    "B": 2
+  },
+  "overlap_seconds": 0,
+  "overlap_windows": []
+}

@@ -1,0 +1,30 @@
+{
+  "analysis_status": "reviewed",
+  "days_with_activity_records": 4,
+  "days_without_entries": [],
+  "recorded_minutes": 10,
+  "minutes_by_activity": {
+    "movement": 1,
+    "outside": 2,
+    "social": 3,
+    "routine": 4
+  },
+  "daily_recorded_minutes": [
+    {
+      "date": "2026-12-01",
+      "minutes": 1
+    },
+    {
+      "date": "2026-12-02",
+      "minutes": 2
+    },
+    {
+      "date": "2026-12-03",
+      "minutes": 3
+    },
+    {
+      "date": "2026-12-04",
+      "minutes": 4
+    }
+  ]
+}

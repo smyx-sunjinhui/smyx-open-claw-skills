@@ -1,0 +1,17 @@
+{
+  "analysis_status": "reviewed",
+  "sessions": [
+    {
+      "departure_s": 0.0,
+      "return_s": 2.0,
+      "away_s": 2.0,
+      "resumed_after_return_s": 2.0
+    },
+    {
+      "departure_s": 6.0,
+      "return_s": null,
+      "away_s": null,
+      "resumed_after_return_s": null
+    }
+  ]
+}

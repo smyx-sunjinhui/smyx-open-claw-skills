@@ -1,0 +1,5 @@
+time_s,event
+0,departure
+2,return
+4,resumed_activity
+6,departure
