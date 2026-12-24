@@ -1,0 +1,13 @@
+{
+  "analysis_status": "reviewed",
+  "annotations": 4,
+  "interval_count": 3,
+  "shortest_ms": 833.333,
+  "median_ms": 833.333,
+  "longest_ms": 833.333,
+  "ending_samples_above_gap": [
+    300,
+    600,
+    900
+  ]
+}

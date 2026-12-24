@@ -1,0 +1,10 @@
+{
+  "analysis_status": "reviewed",
+  "covered_seconds": 6.0,
+  "missing_gap_seconds": 0.0,
+  "estimated_belt_distance_m": 9.0,
+  "peak_speed_m_s": 3.0,
+  "measured_pulse_samples": 4,
+  "measured_pulse_min_bpm": 90.0,
+  "measured_pulse_max_bpm": 93.0
+}
