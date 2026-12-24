@@ -1,0 +1,23 @@
+{
+  "analysis_status": "reviewed",
+  "recorded_days": {
+    "day_1": {
+      "observed_s": 3.0,
+      "state_share_pct": {
+        "rest": 50.0,
+        "move": 50.0,
+        "eat": 0.0,
+        "drink": 0.0
+      }
+    },
+    "day_2": {
+      "observed_s": 3.0,
+      "state_share_pct": {
+        "rest": 0.0,
+        "move": 0.0,
+        "eat": 50.0,
+        "drink": 50.0
+      }
+    }
+  }
+}

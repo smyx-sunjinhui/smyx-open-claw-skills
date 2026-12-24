@@ -1,0 +1,11 @@
+{
+  "analysis_status": "reviewed",
+  "bed_exits": 1,
+  "bed_exits_followed_by_room_exit": 1,
+  "matching_events": [
+    {
+      "exit_elapsed_s": 2.0,
+      "seconds_to_room_exit": 2.0
+    }
+  ]
+}

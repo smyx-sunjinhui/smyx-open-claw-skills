@@ -1,0 +1,5 @@
+day,start_s,end_s,state
+day_1,0,1.5,rest
+day_1,2,3.5,move
+day_2,4,5.5,eat
+day_2,6,7.5,drink

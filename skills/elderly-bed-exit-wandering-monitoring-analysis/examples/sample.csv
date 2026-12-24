@@ -1,0 +1,5 @@
+elapsed_s,event
+0,in_bed
+2,bed_exit
+4,room_exit
+6,in_bed
