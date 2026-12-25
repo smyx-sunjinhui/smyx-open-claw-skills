@@ -1,0 +1,5 @@
+start_s,end_s,state
+0,1.5,in_bed
+2,3.5,out_of_bed
+4,5.5,unobserved
+6,7.5,in_bed

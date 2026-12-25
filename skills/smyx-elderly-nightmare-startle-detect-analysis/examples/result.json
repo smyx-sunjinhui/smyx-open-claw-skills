@@ -1,0 +1,7 @@
+{
+  "analysis_status": "reviewed",
+  "samples": 4,
+  "data_gaps": 3,
+  "threshold_g_per_s": 10.0,
+  "candidate_events": []
+}

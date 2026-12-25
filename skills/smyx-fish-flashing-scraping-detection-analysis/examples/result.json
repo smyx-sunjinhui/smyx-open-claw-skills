@@ -1,0 +1,22 @@
+{
+  "analysis_status": "reviewed",
+  "seconds_by_state": {
+    "mouth_contact": 1.5,
+    "flank_contact": 1.5,
+    "clear_separation": 1.5,
+    "unclear": 1.5
+  },
+  "unlogged_seconds": 1.5,
+  "visible_contacts": [
+    {
+      "contact": "mouth_contact",
+      "start_s": 0.0,
+      "end_s": 1.5
+    },
+    {
+      "contact": "flank_contact",
+      "start_s": 2.0,
+      "end_s": 3.5
+    }
+  ]
+}

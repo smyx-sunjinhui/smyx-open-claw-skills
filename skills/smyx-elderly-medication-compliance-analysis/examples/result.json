@@ -1,0 +1,9 @@
+{
+  "analysis_status": "reviewed",
+  "scheduled_rows": 4,
+  "confirmed_rows": 3,
+  "unconfirmed_csv_lines": [
+    4
+  ],
+  "late_confirmations": []
+}

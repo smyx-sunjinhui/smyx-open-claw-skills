@@ -1,0 +1,42 @@
+{
+  "slug": "smyx-elderly-nightmare-startle-detect-analysis",
+  "version": "1.2.2",
+  "type": "csv",
+  "cmd": [
+    "-m",
+    "scripts.smyx_elderly_nightmare_startle_detect_analysis",
+    "--input",
+    "./record.csv",
+    "--consent",
+    "--threshold-g-per-s",
+    "10",
+    "--confirm-paid-cloud"
+  ],
+  "inputs": [
+    3
+  ],
+  "models": [],
+  "ollama": "",
+  "sample": "sample.csv",
+  "sha": "defbdc96a85aca07b1674d69b15998268cec6fa751e8cb0ff9349da996a0815b",
+  "upload": false,
+  "deps": [],
+  "zh": {
+    "name": "突然移动的加速度时点复核",
+    "intro": "按用户给定阈值标出三轴加速度记录中的突变片段。",
+    "kind": "随包样例的本机计算结果",
+    "terms": "每位用户有 10 次免费额度。用前请核对 OpenAPI 账号余额和数据范围，超出免费额度按账号规则计费。 正式使用时原文件留在本机，发送筛选后的测量值和状态。每次云复核成功扣 1 个分析额度。",
+    "prompt": "帮我试用「突然移动的加速度时点复核」。只运行随包样例并用中文解释结果和限制。需要我的文件、安装依赖或使用云额度前，逐项征得我的同意。",
+    "choices": [],
+    "review": ""
+  },
+  "en": {
+    "name": "Abrupt Acceleration Change Review",
+    "intro": "Mark abrupt changes above a selected threshold in a timestamped three-axis acceleration recording.",
+    "kind": "Local calculation on the included fixture",
+    "terms": "Each user gets 10 free uses. Check your OpenAPI balance and the data to be sent before each run. Account rates apply after the free allowance. Live use sends selected measurements and status only. Files stay local. Each successful cloud review costs one analysis credit.",
+    "prompt": "Try Abrupt Acceleration Change Review using only its bundled example. Explain the result and its limits in English. Ask me first before opening my files, installing anything or using cloud credits.",
+    "choices": [],
+    "review": ""
+  }
+}

@@ -1,0 +1,5 @@
+elapsed_s,observed_s,surface_events,ammonia_as_n_mg_l
+0,2,0,0.2
+2,2,1,0.30000000000000004
+4,2,2,0.4
+6,2,3,0.5

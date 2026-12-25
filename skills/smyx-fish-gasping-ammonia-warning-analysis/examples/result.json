@@ -1,0 +1,13 @@
+{
+  "analysis_status": "reviewed",
+  "surface_events": 6,
+  "observed_seconds": 8.0,
+  "surface_events_per_minute": 45.0,
+  "ammonia_measurements": 4,
+  "measurements_at_or_above_limit": [
+    {
+      "elapsed_s": 6.0,
+      "ammonia_as_n_mg_l": 0.5
+    }
+  ]
+}

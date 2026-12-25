@@ -1,0 +1,13 @@
+{
+  "analysis_status": "reviewed",
+  "events": 4,
+  "event_durations_min": [
+    0.025,
+    0.025,
+    0.025,
+    0.025
+  ],
+  "longest_min": 0.025,
+  "over_user_review_duration_event_numbers": [],
+  "user_review_duration_min": 15.0
+}

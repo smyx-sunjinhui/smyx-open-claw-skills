@@ -1,0 +1,8 @@
+{
+  "analysis_status": "reviewed",
+  "observation_s": 15.0,
+  "paired_marks": 4,
+  "marked_events_per_minute": 16.0,
+  "within_tolerance": 4,
+  "median_absolute_mark_difference_s": 0.1
+}

@@ -1,0 +1,17 @@
+{
+  "analysis_status": "reviewed",
+  "seconds_by_state": {
+    "in_bed": 3.0,
+    "out_of_bed": 1.5,
+    "unobserved": 1.5
+  },
+  "unlogged_seconds": 1.5,
+  "bed_exit_episodes": [
+    {
+      "start_s": 2.0,
+      "end_s": 3.5,
+      "departure_observed": false
+    }
+  ],
+  "observed_departures": 0
+}

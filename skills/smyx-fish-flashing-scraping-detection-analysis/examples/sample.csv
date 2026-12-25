@@ -1,0 +1,5 @@
+start_s,end_s,state
+0,1.5,mouth_contact
+2,3.5,flank_contact
+4,5.5,clear_separation
+6,7.5,unclear
