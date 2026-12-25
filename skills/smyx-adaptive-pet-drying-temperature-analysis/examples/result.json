@@ -1,0 +1,14 @@
+{
+  "analysis_status": "reviewed",
+  "baseline": {
+    "peak_c": 22.0,
+    "duration_s": 30.0,
+    "average_change_c_per_min": 2.0
+  },
+  "comparison": {
+    "peak_c": 25.0,
+    "duration_s": 30.0,
+    "average_change_c_per_min": 4.0
+  },
+  "peak_difference_c": 3.0
+}

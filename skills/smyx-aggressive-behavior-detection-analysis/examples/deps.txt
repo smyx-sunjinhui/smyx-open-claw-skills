@@ -1,0 +1,4 @@
+Pillow>=11,<13
+imageio-ffmpeg>=0.6,<1
+numpy>=1.26,<3
+onnxruntime>=1.24.4,<2
