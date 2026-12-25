@@ -1,0 +1,26 @@
+{
+  "analysis_status": "reviewed",
+  "matches": [
+    {
+      "event": "vocal_activity",
+      "trigger": "door",
+      "delay_s": 2.0
+    },
+    {
+      "event": "settled",
+      "trigger": "door",
+      "delay_s": 4.0
+    },
+    {
+      "event": "vocal_activity",
+      "trigger": "visitor",
+      "delay_s": 2.0
+    },
+    {
+      "event": "settled",
+      "trigger": "visitor",
+      "delay_s": 4.0
+    }
+  ],
+  "unmatched_observations": 0
+}

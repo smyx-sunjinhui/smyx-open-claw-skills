@@ -1,0 +1,55 @@
+{
+  "slug": "pet-breed-individual-recognition-analysis",
+  "version": "1.0.29",
+  "type": "mp4",
+  "cmd": [
+    "-m",
+    "scripts.pet_breed_individual_recognition_analysis",
+    "--input",
+    "./clip.mp4",
+    "--consent",
+    "--confirm-paid-cloud"
+  ],
+  "inputs": [
+    3
+  ],
+  "models": [],
+  "ollama": "qwen3-vl:2b-instruct",
+  "sample": "lighting-demo.mp4",
+  "sha": "153275a90dd6b93f159b0f5f0e13c714dcaeb7eefd23676c135fb23902dfcba1",
+  "upload": false,
+  "deps": [
+    "Pillow>=11,<13",
+    "imageio-ffmpeg>=0.6,<1"
+  ],
+  "zh": {
+    "name": "宠物毛色花纹观察",
+    "intro": "记录可辨的宠物毛色花纹。",
+    "kind": "通用测试素材，仅检查文件格式和尺寸或时长，不执行模型分析。",
+    "terms": "每位用户有 10 次免费额度。用前请核对 OpenAPI 账号余额和数据范围，超出免费额度按账号规则计费。 正式使用时原文件留在本机，发送筛选后的测量值和状态。每次云复核成功扣 1 个分析额度。",
+    "prompt": "帮我试用「宠物毛色花纹观察」。只运行随包样例并用中文解释结果和限制。需要我的文件、安装依赖或使用云额度前，逐项征得我的同意。",
+    "choices": [
+      "可见以单色为主的被毛",
+      "可见条纹被毛",
+      "可见斑点被毛",
+      "可见多种被毛颜色",
+      "所选画面证据不足"
+    ],
+    "review": "品种和个体归属请用来源记录或人工核对。"
+  },
+  "en": {
+    "name": "Pet Coat Pattern Review",
+    "intro": "Record the dominant visible coat pattern.",
+    "kind": "Generic test media. Check format and dimensions or duration only. No model inference.",
+    "terms": "Each user gets 10 free uses. Check your OpenAPI balance and the data to be sent before each run. Account rates apply after the free allowance. Live use sends selected measurements and status only. Files stay local. Each successful cloud review costs one analysis credit.",
+    "prompt": "Try Pet Coat Pattern Review using only its bundled example. Explain the result and its limits in English. Ask me first before opening my files, installing anything or using cloud credits.",
+    "choices": [
+      "Mostly solid coat visible",
+      "Striped coat visible",
+      "Spotted coat visible",
+      "Multiple coat colors visible",
+      "Not clear from the provided image or frames"
+    ],
+    "review": "Use records or a qualified reviewer to confirm breed and identity."
+  }
+}

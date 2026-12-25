@@ -1,0 +1,17 @@
+{
+  "analysis_status": "reviewed",
+  "reference": {
+    "window_seconds": 12.0,
+    "event_count": 2,
+    "event_seconds": 3.0,
+    "event_fraction": 0.25,
+    "longest_event_seconds": 1.5
+  },
+  "comparison": {
+    "window_seconds": 12.0,
+    "event_count": 2,
+    "event_seconds": 3.0,
+    "event_fraction": 0.25,
+    "longest_event_seconds": 1.5
+  }
+}

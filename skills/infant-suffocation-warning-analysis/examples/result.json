@@ -1,0 +1,28 @@
+{
+  "analysis_status": "reviewed",
+  "clip_seconds": 20.0,
+  "seconds_by_state": {
+    "clear": 3.0,
+    "blocked": 1.5,
+    "out_of_frame": 1.5
+  },
+  "unreviewed": [
+    {
+      "start_s": 1.5,
+      "end_s": 2.0
+    },
+    {
+      "start_s": 3.5,
+      "end_s": 4.0
+    },
+    {
+      "start_s": 5.5,
+      "end_s": 6.0
+    },
+    {
+      "start_s": 7.5,
+      "end_s": 20.0
+    }
+  ],
+  "longest_continuous_blocked_s": 1.5
+}

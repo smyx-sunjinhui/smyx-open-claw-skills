@@ -1,0 +1,5 @@
+start_s,end_s,state
+0,1.5,clear
+2,3.5,blocked
+4,5.5,out_of_frame
+6,7.5,clear
