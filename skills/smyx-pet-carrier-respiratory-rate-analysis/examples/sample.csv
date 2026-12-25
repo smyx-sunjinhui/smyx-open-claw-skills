@@ -1,0 +1,5 @@
+start_s,end_s,breathing_cycles,carrier_state
+0,1.5,1,stationary
+2,3.5,2,moving
+4,5.5,3,stationary
+6,7.5,4,moving

@@ -1,0 +1,42 @@
+{
+  "slug": "smyx-pet-pica-behavior-recognition-analysis",
+  "version": "1.2.2",
+  "type": "csv",
+  "cmd": [
+    "-m",
+    "scripts.smyx_pet_pica_behavior_recognition_analysis",
+    "--input",
+    "./record.csv",
+    "--consent",
+    "--max-gap-pct",
+    "3",
+    "--confirm-paid-cloud"
+  ],
+  "inputs": [
+    3
+  ],
+  "models": [],
+  "ollama": "",
+  "sample": "sample.csv",
+  "sha": "bf5eb013d0336925a3a95bb118d98f08b60551d4232daf3846d195844187f096",
+  "upload": false,
+  "deps": [],
+  "zh": {
+    "name": "宠物口部与物件标注复核",
+    "intro": "按用户标注的画面坐标核对宠物口部与物件的二维距离。",
+    "kind": "随包样例的本机计算结果",
+    "terms": "每位用户有 10 次免费额度。用前请核对 OpenAPI 账号余额和数据范围，超出免费额度按账号规则计费。 正式使用时原文件留在本机，发送筛选后的测量值和状态。每次云复核成功扣 1 个分析额度。",
+    "prompt": "帮我试用「宠物口部与物件标注复核」。只运行随包样例并用中文解释结果和限制。需要我的文件、安装依赖或使用云额度前，逐项征得我的同意。",
+    "choices": [],
+    "review": ""
+  },
+  "en": {
+    "name": "Pet Mouth and Object Geometry Review",
+    "intro": "Review projected distance between a marked mouth point and a marked object in a set of labeled frames.",
+    "kind": "Local calculation on the included fixture",
+    "terms": "Each user gets 10 free uses. Check your OpenAPI balance and the data to be sent before each run. Account rates apply after the free allowance. Live use sends selected measurements and status only. Files stay local. Each successful cloud review costs one analysis credit.",
+    "prompt": "Try Pet Mouth and Object Geometry Review using only its bundled example. Explain the result and its limits in English. Ask me first before opening my files, installing anything or using cloud credits.",
+    "choices": [],
+    "review": ""
+  }
+}

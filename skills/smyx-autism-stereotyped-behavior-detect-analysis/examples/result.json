@@ -1,0 +1,8 @@
+{
+  "analysis_status": "reviewed",
+  "magnitude_std_g": 0.0203,
+  "sample_count": 121,
+  "period_s": 0.4,
+  "motion_status": "repeating_motion_candidate",
+  "periodicity_score": 1.0
+}

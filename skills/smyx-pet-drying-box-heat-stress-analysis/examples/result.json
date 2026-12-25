@@ -1,0 +1,8 @@
+{
+  "analysis_status": "reviewed",
+  "samples": 4,
+  "peak_chamber_temp_c": 4.0,
+  "median_relative_humidity_pct": 63.5,
+  "above_operator_limit_count": 0,
+  "first_above_limit_samples": []
+}

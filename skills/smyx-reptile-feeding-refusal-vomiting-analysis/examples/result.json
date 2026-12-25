@@ -1,0 +1,13 @@
+{
+  "analysis_status": "reviewed",
+  "recorded_outcomes": {
+    "ate": 2,
+    "refused": 1,
+    "unobserved": 1,
+    "regurgitation_reported": 0
+  },
+  "accepted_pct_among_observed_offers": 66.667,
+  "refusal_dates": [
+    "2026-12-02"
+  ]
+}
