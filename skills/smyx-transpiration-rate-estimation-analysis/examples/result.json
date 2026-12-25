@@ -1,0 +1,24 @@
+{
+  "analysis_status": "reviewed",
+  "intervals": [
+    {
+      "start_hours": 1.0,
+      "end_hours": 2.0,
+      "control_adjusted_loss_g": 0.0,
+      "rate_g_per_hour": 0.0
+    },
+    {
+      "start_hours": 2.0,
+      "end_hours": 3.0,
+      "control_adjusted_loss_g": 0.0,
+      "rate_g_per_hour": 0.0
+    },
+    {
+      "start_hours": 3.0,
+      "end_hours": 4.0,
+      "control_adjusted_loss_g": 0.0,
+      "rate_g_per_hour": 0.0
+    }
+  ],
+  "review_zh": "用同期空白对照扣除非植株失水。称量之间如有浇水、倾洒或挪动，请重新核对该时段。"
+}

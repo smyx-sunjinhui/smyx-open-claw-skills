@@ -1,0 +1,11 @@
+{
+  "analysis_status": "reviewed",
+  "seconds_by_state": {
+    "covered": 3.0,
+    "uncovered": 1.5,
+    "unobserved": 1.5
+  },
+  "unlogged_seconds": 1.5,
+  "covered_pct_of_observed": 66.667,
+  "longest_uncovered_seconds": 1.5
+}

@@ -1,0 +1,11 @@
+{
+  "analysis_status": "reviewed",
+  "seconds_by_state": {
+    "resting": 3.0,
+    "active": 1.5,
+    "unobserved": 1.5
+  },
+  "unlogged_seconds": 1.5,
+  "rest_pct_of_observed": 66.667,
+  "longest_rest_seconds": 1.5
+}

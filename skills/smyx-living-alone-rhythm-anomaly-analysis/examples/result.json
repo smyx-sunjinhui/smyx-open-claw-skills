@@ -1,0 +1,29 @@
+{
+  "analysis_status": "reviewed",
+  "events": [
+    {
+      "date": "2026-12-01",
+      "event": "bedtime",
+      "offset_min": 10,
+      "outside_review_band": false
+    },
+    {
+      "date": "2026-12-02",
+      "event": "bedtime",
+      "offset_min": 10,
+      "outside_review_band": false
+    },
+    {
+      "date": "2026-12-03",
+      "event": "bedtime",
+      "offset_min": 10,
+      "outside_review_band": false
+    },
+    {
+      "date": "2026-12-04",
+      "event": "bedtime",
+      "offset_min": 10,
+      "outside_review_band": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "analysis_status": "reviewed",
+  "total_seeds": 20,
+  "observations": [
+    {
+      "day": 1,
+      "germinated_count": 1,
+      "observed_percent": 5.0
+    },
+    {
+      "day": 2,
+      "germinated_count": 4,
+      "observed_percent": 20.0
+    },
+    {
+      "day": 3,
+      "germinated_count": 12,
+      "observed_percent": 60.0
+    },
+    {
+      "day": 4,
+      "germinated_count": 16,
+      "observed_percent": 80.0
+    }
+  ],
+  "review_zh": "结果来自该批样本的累计计数。保留观测日期与未发芽数量，便于按试验条件复查。"
+}

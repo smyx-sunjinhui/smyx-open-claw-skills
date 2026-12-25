@@ -1,0 +1,13 @@
+{
+  "analysis_status": "reviewed",
+  "observation_count": 4,
+  "counts_by_evidence": {
+    "outflow_visible": 1,
+    "mouth_only": 1,
+    "material_nearby": 1,
+    "unusable": 1
+  },
+  "visible_outflow_times_s": [
+    0.0
+  ]
+}

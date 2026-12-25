@@ -1,0 +1,5 @@
+phase,time_s
+movement_started,0
+exit_seen,2
+assembly_seen,4
+end_seen,6

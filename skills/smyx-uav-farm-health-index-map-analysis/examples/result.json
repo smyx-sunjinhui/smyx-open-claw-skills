@@ -1,0 +1,24 @@
+{
+  "analysis_status": "reviewed",
+  "width": 3,
+  "height": 3,
+  "valid_cells": 4,
+  "missing_cells": 5,
+  "ndvi": [
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      0.306122,
+      0.306931
+    ],
+    [
+      null,
+      0.307692,
+      0.308411
+    ]
+  ]
+}

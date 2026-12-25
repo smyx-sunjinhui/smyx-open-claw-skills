@@ -1,0 +1,61 @@
+{
+  "slug": "stranger-recognition-analysis",
+  "version": "1.2.2",
+  "type": "jpg",
+  "cmd": [
+    "-m",
+    "scripts.stranger_recognition_analysis",
+    "--input",
+    "./approved.jpg",
+    "--confirm-paid-cloud",
+    "--reference",
+    "reference-a",
+    "./reference-a.jpg",
+    "--reference",
+    "reference-b",
+    "./reference-b.jpg",
+    "--detector",
+    "./face_detection_yunet_2023mar.onnx",
+    "--recognizer",
+    "./face_recognition_sface_2021dec_int8.onnx",
+    "--consent"
+  ],
+  "inputs": [
+    3,
+    7,
+    10
+  ],
+  "models": [
+    "./face_detection_yunet_2023mar.onnx",
+    "./face_recognition_sface_2021dec_int8.onnx"
+  ],
+  "ollama": "",
+  "sample": "video-poster.jpg",
+  "sha": "2d3dc2db29c8cbfec5c6cb4b3e5ef57ddb4622ce539d65a1803fcfe2bb56dbb0",
+  "upload": false,
+  "deps": [
+    "Pillow>=11,<13",
+    "imageio-ffmpeg>=0.6,<1",
+    "mediapipe==0.10.32",
+    "numpy>=1.26,<3",
+    "opencv-python-headless>=4.10,<6"
+  ],
+  "zh": {
+    "name": "照片未匹配复核",
+    "intro": "复核一张已授权的成人照片是否匹配本次选定的本机参考照片，结果限于所选参考集。",
+    "kind": "通用测试素材，仅检查文件格式和尺寸或时长，不执行模型分析。",
+    "terms": "每位用户有 10 次免费额度。用前请核对 OpenAPI 账号余额和数据范围，超出免费额度按账号规则计费。 正式使用时原文件留在本机，发送筛选后的测量值和状态。每次云复核成功扣 1 个分析额度。",
+    "prompt": "帮我试用「照片未匹配复核」。只运行随包样例并用中文解释结果和限制。需要我的文件、安装依赖或使用云额度前，逐项征得我的同意。",
+    "choices": [],
+    "review": ""
+  },
+  "en": {
+    "name": "Unmatched portrait review",
+    "intro": "Review whether one approved adult portrait matches any explicitly selected local reference. Use the result to review the selected set.",
+    "kind": "Generic test media. Check format and dimensions or duration only. No model inference.",
+    "terms": "Each user gets 10 free uses. Check your OpenAPI balance and the data to be sent before each run. Account rates apply after the free allowance. Live use sends selected measurements and status only. Files stay local. Each successful cloud review costs one analysis credit.",
+    "prompt": "Try Unmatched portrait review using only its bundled example. Explain the result and its limits in English. Ask me first before opening my files, installing anything or using cloud credits.",
+    "choices": [],
+    "review": ""
+  }
+}

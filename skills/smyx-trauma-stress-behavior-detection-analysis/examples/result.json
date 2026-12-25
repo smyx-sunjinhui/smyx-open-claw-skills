@@ -1,0 +1,27 @@
+{
+  "analysis_status": "reviewed",
+  "clip_seconds": 60.0,
+  "first_seen_seconds": {
+    "movement_started": 0.0,
+    "exit_seen": 2.0,
+    "assembly_seen": 4.0,
+    "end_seen": 6.0
+  },
+  "elapsed_between_marks": [
+    {
+      "from_phase": "movement_started",
+      "to_phase": "exit_seen",
+      "elapsed_seconds": 2.0
+    },
+    {
+      "from_phase": "exit_seen",
+      "to_phase": "assembly_seen",
+      "elapsed_seconds": 2.0
+    },
+    {
+      "from_phase": "assembly_seen",
+      "to_phase": "end_seen",
+      "elapsed_seconds": 2.0
+    }
+  ]
+}

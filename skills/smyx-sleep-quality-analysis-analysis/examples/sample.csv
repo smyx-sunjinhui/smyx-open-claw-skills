@@ -1,0 +1,5 @@
+start_s,end_s,state
+0,1.5,resting
+2,3.5,active
+4,5.5,unobserved
+6,7.5,resting
