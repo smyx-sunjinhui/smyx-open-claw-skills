@@ -1,0 +1,53 @@
+{
+  "slug": "smyx-pet-training-command-execution-analysis",
+  "version": "1.0.27",
+  "type": "mp4",
+  "cmd": [
+    "-m",
+    "scripts.smyx_pet_training_command_execution_analysis",
+    "--input",
+    "./clip.mp4",
+    "--consent",
+    "--confirm-paid-cloud"
+  ],
+  "inputs": [
+    3
+  ],
+  "models": [],
+  "ollama": "qwen3-vl:2b-instruct",
+  "sample": "lighting-demo.mp4",
+  "sha": "153275a90dd6b93f159b0f5f0e13c714dcaeb7eefd23676c135fb23902dfcba1",
+  "upload": false,
+  "deps": [
+    "Pillow>=11,<13",
+    "imageio-ffmpeg>=0.6,<1"
+  ],
+  "zh": {
+    "name": "犬只训练姿势复核",
+    "intro": "复核选定犬只画面中可见的坐、卧或站姿，与训练记录时点对照。",
+    "kind": "通用测试素材，仅检查文件格式和尺寸或时长，不执行模型分析。",
+    "terms": "每位用户有 10 次免费额度。用前请核对 OpenAPI 账号余额和数据范围，超出免费额度按账号规则计费。 正式使用时原文件留在本机，发送筛选后的测量值和状态。每次云复核成功扣 1 个分析额度。",
+    "prompt": "帮我试用「犬只训练姿势复核」。只运行随包样例并用中文解释结果和限制。需要我的文件、安装依赖或使用云额度前，逐项征得我的同意。",
+    "choices": [
+      "可见后躯落地、前腿直立的坐姿",
+      "可见胸部降低、前腿沿地面伸展的卧姿",
+      "可见腿部支撑躯干的站姿",
+      "所选画面证据不足"
+    ],
+    "review": "对照训练记录中的指令时点，保持时长需结合连续画面。"
+  },
+  "en": {
+    "name": "Dog Training Pose Review",
+    "intro": "Review a dog’s visible sit, down or stand pose alongside training timestamps.",
+    "kind": "Generic test media. Check format and dimensions or duration only. No model inference.",
+    "terms": "Each user gets 10 free uses. Check your OpenAPI balance and the data to be sent before each run. Account rates apply after the free allowance. Live use sends selected measurements and status only. Files stay local. Each successful cloud review costs one analysis credit.",
+    "prompt": "Try Dog Training Pose Review using only its bundled example. Explain the result and its limits in English. Ask me first before opening my files, installing anything or using cloud credits.",
+    "choices": [
+      "Hindquarters down and front legs upright",
+      "Chest lowered and forelegs extended along the surface",
+      "Visible weight-bearing legs support a raised torso",
+      "The selected view is inconclusive"
+    ],
+    "review": "Compare with the trainer’s cue time. An isolated frame cannot determine how long the posture was held."
+  }
+}

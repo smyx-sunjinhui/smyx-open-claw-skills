@@ -1,0 +1,25 @@
+{
+  "analysis_status": "reviewed",
+  "completed_sessions": 2,
+  "incomplete_sessions": 0,
+  "by_activity": [
+    {
+      "activity_code": "quiet_rest",
+      "completed_sessions": 1,
+      "total_minutes": 15.0,
+      "higher_after": 0,
+      "unchanged_after": 1,
+      "lower_after": 0,
+      "median_change": null
+    },
+    {
+      "activity_code": "reading",
+      "completed_sessions": 1,
+      "total_minutes": 10.0,
+      "higher_after": 1,
+      "unchanged_after": 0,
+      "lower_after": 0,
+      "median_change": null
+    }
+  ]
+}

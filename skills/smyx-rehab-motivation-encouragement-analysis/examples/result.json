@@ -1,0 +1,13 @@
+{
+  "analysis_status": "reviewed",
+  "logged_days": 4,
+  "actual_minutes": 46.0,
+  "target_minutes": 60.0,
+  "dates_at_goal": [],
+  "daily_target_difference_min": {
+    "2026-12-01": -5.0,
+    "2026-12-02": -4.0,
+    "2026-12-03": -3.0,
+    "2026-12-04": -2.0
+  }
+}

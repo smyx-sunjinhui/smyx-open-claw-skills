@@ -1,0 +1,53 @@
+{
+  "slug": "electric-vehicle-detection-analysis",
+  "version": "1.0.33",
+  "type": "mp4",
+  "cmd": [
+    "-m",
+    "scripts.electric_vehicle_detection_analysis",
+    "--input",
+    "./clip.mp4",
+    "--consent",
+    "--confirm-paid-cloud"
+  ],
+  "inputs": [
+    3
+  ],
+  "models": [],
+  "ollama": "qwen3-vl:2b-instruct",
+  "sample": "lighting-demo.mp4",
+  "sha": "153275a90dd6b93f159b0f5f0e13c714dcaeb7eefd23676c135fb23902dfcba1",
+  "upload": false,
+  "deps": [
+    "Pillow>=11,<13",
+    "imageio-ffmpeg>=0.6,<1"
+  ],
+  "zh": {
+    "name": "电助力自行车特征观察",
+    "intro": "复核授权画面中的车架、蓄电组件或轮毂电机等可见线索。",
+    "kind": "通用测试素材，仅检查文件格式和尺寸或时长，不执行模型分析。",
+    "terms": "每位用户有 10 次免费额度。用前请核对 OpenAPI 账号余额和数据范围，超出免费额度按账号规则计费。 正式使用时原文件留在本机，发送筛选后的测量值和状态。每次云复核成功扣 1 个分析额度。",
+    "prompt": "帮我试用「电助力自行车特征观察」。只运行随包样例并用中文解释结果和限制。需要我的文件、安装依赖或使用云额度前，逐项征得我的同意。",
+    "choices": [
+      "自行车可见电助力相关部件",
+      "可见自行车，驱动类型不清楚",
+      "可见其他物体",
+      "所选画面证据不足"
+    ],
+    "review": "请以车身标识或人工检查确认车型。"
+  },
+  "en": {
+    "name": "Electric Bicycle Feature Review",
+    "intro": "Review visible electric bicycle components from an authorized view.",
+    "kind": "Generic test media. Check format and dimensions or duration only. No model inference.",
+    "terms": "Each user gets 10 free uses. Check your OpenAPI balance and the data to be sent before each run. Account rates apply after the free allowance. Live use sends selected measurements and status only. Files stay local. Each successful cloud review costs one analysis credit.",
+    "prompt": "Try Electric Bicycle Feature Review using only its bundled example. Explain the result and its limits in English. Ask me first before opening my files, installing anything or using cloud credits.",
+    "choices": [
+      "Bicycle with visible electric-assist clues",
+      "Bicycle visible with unclear drive type",
+      "Other visible object",
+      "Not clear from the provided image or frames"
+    ],
+    "review": "Confirm the exact vehicle and legal category from markings or inspection."
+  }
+}
