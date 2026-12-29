@@ -6,6 +6,28 @@
 - [English skill library and installation links](https://lifeemergence.com/en/scene.html)
 - [全部技能源码 · Browse all skill packages](./skills)
 
+## 按问题找样例 · Pick a question
+
+[浏览 199 个中英文样例入口](./TRY.md) · [Browse all 199 web examples by task and file type](./TRY.md)
+
+75 个表格或文本样例附有随包程序的实测输出。另 124 个媒体样例用于检查格式或参数。网页样例不需要账号，也不占云额度。
+
+75 table and text examples include recorded local output. The other 124 examples check media formats or parameters. No account or cloud credits are needed for the examples.
+
+- [20 粒种子中哪天有 16 粒发芽？](https://lifeemergence.com/skills/try/smyx-seed-germination-rate-prediction-analysis/?lang=zh-CN&src=github#trial) · [When did 16 out of 20 seeds sprout?](https://lifeemergence.com/en/skills/try/smyx-seed-germination-rate-prediction-analysis/?lang=en&src=github#trial)
+- [哪 1.5 秒没有记录？](https://lifeemergence.com/skills/try/study-analysis/?lang=zh-CN&src=github#trial) · [Find the 1.5 seconds missing from a study log](https://lifeemergence.com/en/skills/try/study-analysis/?lang=en&src=github#trial)
+- [分餐 A 吃了多少克？](https://lifeemergence.com/skills/try/smyx-picky-eater-detection-analysis/?lang=zh-CN&src=github#trial) · [How many grams of portion A were eaten?](https://lifeemergence.com/en/skills/try/smyx-picky-eater-detection-analysis/?lang=en&src=github#trial)
+- [五季实收如何对照？](https://lifeemergence.com/skills/try/smyx-crop-yield-prediction-analysis/?lang=zh-CN&src=github#trial) · [Compare five harvests](https://lifeemergence.com/en/skills/try/smyx-crop-yield-prediction-analysis/?lang=en&src=github#trial)
+
+下载单个 ZIP，解压后用 Python 3.11+ 在技能目录运行下列任一命令。先读代码和权限说明，再决定是否处理自己的文件。
+
+Extract a single package and run one of these commands from its folder with Python 3.11+. Review the code and permissions before using personal files.
+
+~~~sh
+python3 -IB start.py --lang zh
+python3 -IB start.py --lang en
+~~~
+
 ## 快速开始 · Quick start
 
 先选一个样例。有额度的开发者账号可以继续试用安装版。 Choose an example below. An activated developer account can then try the installed skill.
@@ -16,7 +38,7 @@
 | 复核守宫是否可见以及在洞口的位置 | [10 秒定格样例与人工参考](https://lifeemergence.com/skills/reptile-observation/?lang=zh-CN&src=github) | [Reptile clip and human reference](https://lifeemergence.com/en/skills/reptile-observation/?src=github) |
 | 用一台待收手机的照片试跑外观质检 | [查看样例与门店试用](https://lifeemergence.com/skills/phone-inspection/?lang=zh-CN&src=github) | [Inspection sample and store pilot](https://lifeemergence.com/en/skills/phone-inspection/?src=github) |
 
-安装本地视频技能：
+以下命令用于安装本地视频技能。
 
 ```sh
 npx skills add smyx-sunjinhui/smyx-open-claw-skills --skill local-video-activity-analysis
